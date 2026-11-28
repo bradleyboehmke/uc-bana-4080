@@ -1106,9 +1106,196 @@ Take notes during the discussion, or ask a student volunteer to capture them.
 - The "every column" rule is deliberate: it's what makes Part 2 the benchmark that Part 3 tries to beat.
 :::
 
-## Part 3: Open-Ended Modeling and the Curve
+## Part 3: Guardrails Off
 
-*Coming soon: the switch to ROC AUC and a slider that turns your AUC into your curved Part 3 score.*
+```{=html}
+<style>
+  #p3 { font-size: 19px; line-height: 1.3; color: #2c3e50; margin-top: 0.1em; }
+  #p3 .lead { font-size: 20px; margin-bottom: 12px; }
+  #p3 .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; }
+  #p3 .h { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; margin-bottom: 6px; }
+  #p3 .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #p3 .box { border: 2px solid #c5cbd3; border-top-width: 8px; border-radius: 8px; padding: 6px 10px; font-size: 16px; background: #fff; }
+  #p3 .box.p2 { border-top-color: #399de5; } #p3 .box.p3 { border-top-color: #e58139; background: #fdf0e6; }
+  #p3 .box .t { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  #p3 .box div.r { padding: 3px 0; border-bottom: 1px solid #e4e7eb; }
+  #p3 .box div.r:last-child { border-bottom: none; }
+  #p3 .goal { margin-top: 10px; border-left: 8px solid #2c3e50; background: #eef1f4; border-radius: 6px; padding: 6px 12px; font-size: 16px; }
+  #p3 .rank { border: 2px solid #43464B; border-radius: 10px; padding: 8px 12px; background: #fafafa; }
+  #p3 .row { display: grid; grid-template-columns: 22px 1fr 44px 60px; align-items: center; gap: 8px; font-size: 15px; height: 25px; }
+  #p3 .row .bar { height: 14px; border-radius: 3px; background: #399de5; }
+  #p3 .row.left .bar { background: #e58139; }
+  #p3 .row .who { font-size: 13px; font-weight: 700; color: #7f8c8d; }
+  #p3 .row.left .who { color: #b85f1d; }
+  #p3 .cut { border-top: 2px dashed #2c3e50; margin: 5px 0; position: relative; }
+  #p3 .cut span { position: absolute; right: 0; top: -11px; background: #fafafa; font-size: 12px; padding: 0 4px; color: #2c3e50; }
+  #p3 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; font-size: 15px; }
+  #p3 .two div { border-radius: 6px; padding: 5px 9px; background: #fff; border: 2px solid #c5cbd3; }
+  #p3 .two .auc { border-color: #e58139; }
+</style>
+
+<div id="p3">
+  <div class="lead">Part 3 is worth <b>30 points</b>: a Kaggle-style competition where only results count.</div>
+  <div class="cols">
+    <div>
+      <div class="h">What changes</div>
+      <div class="vs">
+        <div class="box p2"><div class="t">Part 2: guardrails on</div>
+          <div class="r">Every column, noise included</div><div class="r">Three set models</div><div class="r">Set grids and seeds</div><div class="r">Scored on <b>F1</b></div></div>
+        <div class="box p3"><div class="t">Part 3: guardrails off</div>
+          <div class="r">Drop the noise, engineer features</div><div class="r">Any model (try boosting)</div><div class="r">Tune however you like, with CV</div><div class="r">Scored on <b>ROC AUC</b></div></div>
+      </div>
+      <div class="goal"><b>The goal:</b> beat your Part 2 benchmark, then predict churn <b>probabilities</b> for the 1,000 customers in <code>test_features.csv</code>.</div>
+    </div>
+    <div>
+      <div class="h">Why ROC AUC: ranking customers by risk</div>
+      <div class="rank">
+        <div class="row left"><span>1</span><div class="bar" style="width:94%"></div><span>0.94</span><span class="who">Left</span></div>
+        <div class="row left"><span>2</span><div class="bar" style="width:81%"></div><span>0.81</span><span class="who">Left</span></div>
+        <div class="row"><span>3</span><div class="bar" style="width:66%"></div><span>0.66</span><span class="who">Stayed</span></div>
+        <div class="row left"><span>4</span><div class="bar" style="width:58%"></div><span>0.58</span><span class="who">Left</span></div>
+        <div class="cut"><span>F1 cutoff at 0.5</span></div>
+        <div class="row left"><span>5</span><div class="bar" style="width:41%"></div><span>0.41</span><span class="who">Left</span></div>
+        <div class="row"><span>6</span><div class="bar" style="width:27%"></div><span>0.27</span><span class="who">Stayed</span></div>
+        <div class="row"><span>7</span><div class="bar" style="width:12%"></div><span>0.12</span><span class="who">Stayed</span></div>
+        <div class="row"><span>8</span><div class="bar" style="width:5%"></div><span>0.05</span><span class="who">Stayed</span></div>
+      </div>
+      <div class="two">
+        <div><b>F1</b> grades the yes/no calls at one cutoff.</div>
+        <div class="auc"><b>ROC AUC</b> grades the whole ranking: do churners sit above stayers?</div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+::: notes
+**Timing: ~3 minutes.**
+
+**Left side: the guardrails come off.** Part 2 forced every column and a fixed recipe so every notebook could be rerun and compared. Part 3 is the main event, like a Kaggle competition: drop the noise your EDA found, engineer features, use any algorithm (boosting from earlier today is a good first try), and tune however you like. The one rule that stays is honest validation: make every choice with cross-validation on the training set.
+
+**Right side: why the metric switches.** A retention team can't call everyone. They sort customers by predicted churn probability and work down the list until the budget runs out. That's a ranking problem.
+
+- F1 only looks at the yes/no calls at one cutoff (the dashed line). Customer 5 churned but sits below 0.5, so F1 counts a miss even though the model ranked them fairly high.
+- ROC AUC looks at the whole ordering: pick a random churner and a random stayer, and AUC is the chance the churner is ranked higher. Here one stayer (customer 3) is ranked above two churners; everything else is in the right order.
+- That's also why Part 3 needs `.predict_proba`, not `.predict`. Yes/no labels throw the ranking away. We'll come back to that on the "easy points" slide.
+:::
+
+## Part 3: How the Curve Scores You {.smaller}
+
+Shown on last term's class. This term's class average and best set this term's curve.
+
+```{python}
+# Last term's valid ROC AUCs (values only, pre-computed; no names or other columns)
+LAST_TERM_AUCS = np.array([
+    0.522, 0.580, 0.637, 0.710, 0.737, 0.741, 0.758, 0.777, 0.779, 0.794, 0.794, 0.795, 0.797, 0.797,
+    0.799, 0.809, 0.810, 0.810, 0.812, 0.813, 0.814, 0.815, 0.816, 0.816, 0.821, 0.821, 0.822, 0.824,
+    0.824, 0.825, 0.825, 0.826, 0.826, 0.827, 0.828, 0.828, 0.828, 0.828, 0.828, 0.829, 0.829, 0.830,
+    0.831, 0.831, 0.832, 0.833, 0.833, 0.833, 0.833, 0.834, 0.834, 0.834, 0.834, 0.835, 0.835, 0.835,
+    0.836, 0.837, 0.837, 0.837, 0.837, 0.837, 0.837, 0.838, 0.838, 0.838, 0.838, 0.838, 0.838, 0.839,
+    0.839, 0.839, 0.839, 0.839, 0.840, 0.840, 0.840, 0.840, 0.840, 0.841, 0.842, 0.842, 0.842, 0.842,
+])
+AUC_AVG, AUC_BEST = LAST_TERM_AUCS.mean(), LAST_TERM_AUCS.max()
+
+def part3_score(auc):
+    """Write-up formula: 25 at the class average, 30 at the best, floor of 15 for a valid file."""
+    return np.clip(25 + 5 * (auc - AUC_AVG) / (AUC_BEST - AUC_AVG), 15, 30)
+
+X_MIN, X_MAX = 0.74, 0.85
+auc_grid = np.linspace(X_MIN, X_MAX, 500)
+slider_aucs = np.round(np.arange(X_MIN, X_MAX + 1e-9, 0.001), 3)
+pts_per_01 = 0.01 * 5 / (AUC_BEST - AUC_AVG)           # points per +0.01 AUC on the sloped part
+
+fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.76, 0.24], vertical_spacing=0.06)
+
+# Fixed traces: floor/ceiling guides, the curve, the two anchors, last term's dot strip
+for level in (15, 30):
+    fig.add_trace(go.Scatter(x=[X_MIN, X_MAX], y=[level, level], mode='lines',
+                             line=dict(color=GRAY, width=1.5, dash='dot'), hoverinfo='skip', showlegend=False),
+                  row=1, col=1)
+fig.add_trace(go.Scatter(x=auc_grid, y=part3_score(auc_grid), mode='lines', line=dict(color=BLUE, width=4),
+                         hoverinfo='skip', showlegend=False), row=1, col=1)
+fig.add_trace(go.Scatter(x=[AUC_AVG, AUC_BEST], y=[25, 30], mode='markers+text',
+                         marker=dict(color=BLUE, size=10, line=dict(color='white', width=1.5)),
+                         text=[f'  class average ({AUC_AVG:.3f}) = 25', f'best in class ({AUC_BEST:.3f}) = 30  '],
+                         textposition=['bottom right', 'top left'], textfont=dict(size=12, color=BLUE),
+                         hoverinfo='skip', showlegend=False), row=1, col=1)
+rng = np.random.default_rng(4080)
+in_view = LAST_TERM_AUCS[LAST_TERM_AUCS >= X_MIN]
+fig.add_trace(go.Scatter(x=in_view, y=rng.uniform(-1, 1, len(in_view)), mode='markers',
+                         marker=dict(color=DARK, size=7, opacity=0.45), hoverinfo='skip', showlegend=False),
+              row=2, col=1)
+fig.add_trace(go.Scatter(x=[AUC_AVG, AUC_AVG], y=[-1.4, 1.4], mode='lines',
+                         line=dict(color=BLUE, width=1.5, dash='dash'), hoverinfo='skip', showlegend=False),
+              row=2, col=1)
+# "Small gains move scores a lot": a run/rise step of +0.01 AUC under the sloped part
+x0 = 0.790
+s0, s1 = float(part3_score(x0)), float(part3_score(x0 + 0.01))
+fig.add_trace(go.Scatter(x=[x0, x0 + 0.01, x0 + 0.01], y=[s0, s0, s1], mode='lines',
+                         line=dict(color=DARK, width=2), hoverinfo='skip', showlegend=False), row=1, col=1)
+fig.add_annotation(x=x0 + 0.005, y=s0 - 0.3, xref='x', yref='y', showarrow=False, yanchor='top',
+                   text=f'+0.01 AUC = <b>+{pts_per_01:.1f} points</b>', font=dict(size=13, color=DARK))
+n_fixed = len(fig.data)
+
+# One group of 3 traces per slider step: guide lines, your point on the curve, your spot in the strip
+titles = []
+for a in slider_aucs:
+    s = float(part3_score(a))
+    fig.add_trace(go.Scatter(x=[a, a, X_MIN], y=[13, s, s], mode='lines',
+                             line=dict(color=ORANGE, width=1.5, dash='dash'),
+                             hoverinfo='skip', showlegend=False, visible=False), row=1, col=1)
+    fig.add_trace(go.Scatter(x=[a], y=[s], mode='markers',
+                             marker=dict(size=15, color=ORANGE, line=dict(color='#333', width=1.5)),
+                             hoverinfo='skip', showlegend=False, visible=False), row=1, col=1)
+    fig.add_trace(go.Scatter(x=[a, a], y=[-1.4, 1.4], mode='lines', line=dict(color=ORANGE, width=3),
+                             hoverinfo='skip', showlegend=False, visible=False), row=2, col=1)
+    beat = int((LAST_TERM_AUCS < a).sum())
+    titles.append(f'Your AUC <b>{a:.3f}</b>  →  Part 3 score <b>{s:.1f} / 30</b>'
+                  f'  |  higher than {beat} of {len(LAST_TERM_AUCS)} last term')
+
+start = int(np.argmin(np.abs(slider_aucs - AUC_AVG)))
+labels = [f'{a:.2f}' if round(a * 1000) % 10 == 0 else '' for a in slider_aucs]
+steps = slider_steps(n_fixed, len(slider_aucs), 3, labels, titles)
+for trace in fig.data[n_fixed + 3 * start:n_fixed + 3 * start + 3]:
+    trace.visible = True
+
+fig.add_annotation(x=X_MIN + 0.001, y=15.4, xref='x', yref='y', showarrow=False, xanchor='left', yanchor='bottom',
+                   text='<b>Floor: 15</b> for any valid predictions file', font=dict(size=12, color=DARK))
+n_below = int((LAST_TERM_AUCS < X_MIN).sum())
+fig.add_annotation(x=X_MIN, y=1.25, xref='x2', yref='y2', showarrow=False, xanchor='left',
+                   text=f'◀ {n_below} more', font=dict(size=11, color=DARK))
+fig.add_annotation(x=0.5, y=1.0, xref='x2 domain', yref='y2 domain', showarrow=False, yanchor='bottom',
+                   text="Last term's ROC AUCs on the hidden test set (one dot per valid submission)", font=dict(size=11, color='#7f8c8d'))
+
+fig.update_layout(
+    title=dict(text=titles[start], x=0.5, font=dict(size=16)),
+    sliders=[dict(active=start, steps=steps, currentvalue=dict(visible=False), pad=dict(t=15))],
+    xaxis=dict(range=[X_MIN, X_MAX], dtick=0.01),
+    yaxis=dict(title='Part 3 score', range=[13, 32.5], tickvals=[15, 20, 25, 30]),
+    xaxis2=dict(range=[X_MIN, X_MAX], dtick=0.01, tickformat='.2f'),
+    yaxis2=dict(visible=False, range=[-1.6, 1.6]),
+    height=405, margin=dict(l=60, r=20, t=45, b=0), template='plotly_white',
+)
+fig.show(config=PLOTLY_CONFIG)
+```
+
+**Your move:** score your Part 2 model with ROC AUC (cross-validation on the training set) and drag the slider to that number. That's your score to beat.<br>**No `predictions.csv` = 0 points.** Any valid predictions file earns at least 15.
+
+::: {.notes}
+**Timing: ~4 minutes.**
+
+**The formula** (from the write-up): score = 25 + 5 × (your AUC − class average) / (best AUC − class average), capped at 30 and floored at 15. The chart uses last term's class average and best, so the exact numbers will shift this term, but the shape won't.
+
+**Start at the class average.** "Hit the class average and you get 25 of 30, about 83%. Now drag right." Move to the best in class: 30.
+
+**The key point: small gains move scores a lot.** Point at the black step. Last term, the gap between the class average and the best was under 0.03 AUC, so every +0.01 of AUC was worth almost 2 points. Point at the dot strip: most of the class sat in a tight cluster between about 0.82 and 0.84. "Inside that cluster, a tuned boosting model or one dropped noise column is the difference between 26 and 29."
+
+**Why the class average sits left of the cluster:** a handful of weak models pull the average down, so most of last term scored above 25. That doesn't make the curve easy. It means you're competing inside a tight cluster.
+
+**The floor:** drag left past about 0.76 and the curve flattens at 15. Any valid predictions file earns at least 15. No file, or the wrong file type, earns 0. That's the bridge to the "don't lose easy points" slide.
+
+**The call to action:** "Tonight, score your Part 2 model with ROC AUC using cross-validation on the training set (`cross_val_score(..., scoring='roc_auc')`). Drag the slider to that number: that's your score to beat." Their CV AUC is only an estimate; the curve is scored on the hidden test set against this term's class, so trust the CV score, not one lucky split.
+:::
 
 ## Essays: What Earns Points
 
@@ -1169,9 +1356,131 @@ Take notes during the discussion, or ask a student volunteer to capture them.
 - A recommendation is concrete when someone could act on it tomorrow: who, what offer, and why.
 :::
 
-## Submission and Easy Points to Keep
+## Submitting Your Project {.smaller}
 
-*Coming soon: the `predictions.csv` helper code and last term's most common mistakes.*
+```{=html}
+<style>
+  #sub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 17px; line-height: 1.25; color: #2c3e50; margin-bottom: 8px; }
+  #sub div { border: 2px solid #c5cbd3; border-top: 6px solid #399de5; border-radius: 8px; padding: 5px 10px; background: #fff; }
+  #sub div.warn { border-top-color: #e58139; background: #fdf0e6; }
+  #sub code { font-size: 15px; }
+  .reveal .sub-code pre { margin: 0; width: 100%; }
+  .reveal .sub-code pre code { font-size: 13px; line-height: 1.2; max-height: none; }
+</style>
+<div id="sub">
+  <div><b>One Canvas quiz:</b> the <b>Final Project Quiz</b> takes your answers to all three parts.</div>
+  <div><b>Two uploads:</b> <code>lastname_firstname_final_project.ipynb</code> and <code>predictions.csv</code></div>
+  <div class="warn"><b>Finish the notebook before opening the quiz.</b> The quiz is a form for answers you already have.</div>
+</div>
+```
+
+::: {.sub-code}
+```python
+# 1. Retrain your best model on the FULL training data (no split) to maximize performance
+# X and y are from your full customer_retention_training.csv dataset
+final_model = your_best_pipeline.fit(X, y)
+
+# 2. Load the test data (Part 3 data)
+test_df = pd.read_csv('test_features.csv')
+
+# 3. Generate PROBABILITY predictions (the probability of "Left" / Class 1)
+# Note: We use .predict_proba(), NOT .predict()
+# [:, 1] selects the probability of the positive class (Churn)
+pred_probs = final_model.predict_proba(test_df)[:, 1]
+
+# 4. Create the submission DataFrame
+submission = pd.DataFrame({
+    'id': range(1, 1001),  # Creates IDs from 1 to 1000
+    'prediction': pred_probs
+})
+
+# 5. Verify the shape
+print(f"Submission shape: {submission.shape}") # Should be (1000, 2)
+print(submission.head())
+
+# 6. Save to CSV (Critical: Set index=False)
+submission.to_csv('predictions.csv', index=False)
+
+print("Success! predictions.csv is ready to upload.")
+```
+:::
+
+::: notes
+**Timing: ~3 minutes.**
+
+**Top row:** everything goes through one Canvas quiz, the Final Project Quiz. It asks for the Part 1 to 3 answers and two uploads: the notebook, named `lastname_firstname_final_project.ipynb`, and `predictions.csv`. Finish the notebook first, with all cells run, then open the quiz and copy the answers in. Students who debug inside an open quiz risk timing out.
+
+**The helper code is copied straight from the write-up.** Walk the numbered steps:
+
+1. Refit the best pipeline on all of the training data. The CV work is done, so there's no reason to hold rows back.
+2. Load `test_features.csv`. Any columns you dropped or engineered must get the same treatment here. Doing that work inside your `Pipeline` makes it automatic.
+3. `.predict_proba(...)[:, 1]`: the probability of churn, not a yes/no label.
+4. Build a two-column frame: `id` from 1 to 1000 and `prediction`.
+5. Check the shape is (1000, 2).
+6. Save with `index=False`. The file must have exactly 1,001 lines: one header plus 1,000 predictions.
+:::
+
+## Don't Lose Easy Points
+
+```{=html}
+<style>
+  #pit { font-size: 17px; line-height: 1.25; color: #2c3e50; margin-top: 0.1em; }
+  #pit .top { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: center; margin-bottom: 12px; }
+  #pit .stat .big { font-size: 46px; font-weight: 700; color: #e58139; line-height: 1; }
+  #pit .stat .sub { font-size: 16px; margin-top: 4px; }
+  #pit .dots { display: grid; grid-template-columns: repeat(25, 14px); gap: 4px; }
+  #pit .dots span { width: 14px; height: 14px; border-radius: 50%; background: #c5cbd3; }
+  #pit .dots span.bad { background: #e58139; }
+  #pit .dlab { font-size: 13px; color: #7f8c8d; margin-top: 4px; }
+  #pit .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  #pit .c { border: 2px solid #c5cbd3; border-left: 10px solid #e58139; border-radius: 10px; padding: 7px 12px; background: #fff; }
+  #pit .c .h { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+  #pit .c code { font-size: 14px; }
+  #pit .x { color: #b03a2e; font-weight: 700; } #pit .ok { color: #1f6fa8; font-weight: 700; }
+</style>
+
+<div id="pit">
+  <div class="top">
+    <div class="stat"><div class="big">12%</div><div class="sub">Last term, about 12% (12 of 97) had a <b>predictions-file problem</b>: no file, or the wrong file type (<code>.ipynb</code>, <code>.numbers</code>, <code>.gsheet</code>, <code>.pdf</code>).</div></div>
+    <div><div class="dots" id="pit-dots"></div><div class="dlab">One dot per student. No valid <code>predictions.csv</code> means 0 of 30 for Part 3.</div></div>
+  </div>
+  <div class="grid">
+    <div class="c"><div class="h">1. Submit a real <code>predictions.csv</code></div>
+      <span class="x">✗</span> no file, or a notebook / spreadsheet / PDF of predictions<br>
+      <span class="ok">✓</span> the <code>.csv</code> written by the helper code: 1,001 lines</div>
+    <div class="c"><div class="h">2. Probabilities, not labels</div>
+      <span class="x">✗</span> <code>model.predict(test_df)</code> gives 0s and 1s<br>
+      <span class="ok">✓</span> <code>model.predict_proba(test_df)[:, 1]</code> gives a ranking</div>
+    <div class="c"><div class="h">3. No extra index column</div>
+      <span class="x">✗</span> <code>to_csv('predictions.csv')</code> adds an unnamed column<br>
+      <span class="ok">✓</span> <code>to_csv('predictions.csv', index=False)</code>: just <code>id,prediction</code></div>
+    <div class="c"><div class="h">4. Run it top to bottom</div>
+      <span class="x">✗</span> cells run out of order, missing outputs<br>
+      <span class="ok">✓</span> Restart &amp; Run All before you submit: <b>up to 10 points</b> deducted otherwise</div>
+  </div>
+</div>
+<script>
+  (function () {
+    var box = document.getElementById('pit-dots');
+    for (var i = 0; i < 97; i++) {
+      var s = document.createElement('span');
+      if (i < 12) s.className = 'bad';
+      box.appendChild(s);
+    }
+  })();
+</script>
+```
+
+::: notes
+**Timing: ~3 minutes.** These are the cheapest points in the project to keep, and every one is lost after the modeling work is already done.
+
+- **The 12%:** last term, about 12% (12 of 97) had a predictions-file problem. Either there was no file at all, or the predictions came in as a notebook, a Numbers or Google Sheets file, or a PDF. The grader scores a `.csv`, so any of those can mean 0 of 30 for Part 3, no matter how good the model was. That's the 0 at the bottom of the curve.
+- **`.predict` vs. `.predict_proba`:** labels throw away the ranking that ROC AUC measures. A file of 0s and 1s turns a good model into a poor AUC.
+- **The index column:** `to_csv` writes the DataFrame index by default, so the file gets an extra unnamed column. `index=False` fixes it, and the helper code already does this.
+- **Top to bottom:** before you upload, use Kernel → Restart & Run All. The write-up allows up to 10 points to be deducted for a notebook that's unorganized, hard to read, or doesn't run top to bottom.
+
+Close with: "Open your `predictions.csv` in a text editor before you upload it. You should see `id,prediction` and 1,000 rows of numbers between 0 and 1."
+:::
 
 ## Timeline {.smaller}
 
