@@ -79,7 +79,7 @@ authoritative project description and rubric.
 
 - YAML header includes `self-contained: true`, `slide-number: true`
 - Title is the course name; subtitle is `"Week N: [Topic]"`; footer is `'BANA 4080 | Week N'`
-- Use `{background="#2c3e50"}` for section divider slides
+- Use `{background="#43464B"}` for section divider slides
 - Use `::: incremental` for bullet points that build
 - Use `. . .` for pauses between blocks
 - Keep each slide focused — one idea per slide

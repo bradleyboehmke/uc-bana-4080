@@ -78,66 +78,66 @@ def slider_steps(n_fixed, n_steps, traces_per_step, labels, titles):
 
 ```{=html}
 <style>
-  #jm { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.2em; }
-  #jm .bands { display: grid; grid-template-columns: 6fr 1fr 7fr; gap: 6px; margin-bottom: 4px; }
-  #jm .band { text-align: center; font-weight: 700; font-size: 16px; padding: 4px 0; border-radius: 6px; color: #fff; }
-  #jm .band.found { background: #e58139; }
-  #jm .band.mid   { background: #2c3e50; }
-  #jm .band.ml    { background: #399de5; }
-  #jm .track { position: relative; display: grid; grid-template-columns: repeat(14, 1fr); align-items: center; height: 70px; }
-  #jm .rail, #jm .fill { position: absolute; left: 3.57%; height: 6px; top: 32px; border-radius: 3px; }
-  #jm .rail { right: 3.57%; background: #e3e6ea; }
-  #jm .fill { width: 0; background: linear-gradient(90deg, #e58139 0%, #e58139 42%, #2c3e50 46%, #399de5 50%, #399de5 100%);
+  #journey-map { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.2em; }
+  #journey-map .bands { display: grid; grid-template-columns: 6fr 1fr 7fr; gap: 6px; margin-bottom: 4px; }
+  #journey-map .band { text-align: center; font-weight: 700; font-size: 16px; padding: 4px 0; border-radius: 6px; color: #fff; }
+  #journey-map .band.found { background: #e58139; }
+  #journey-map .band.mid   { background: #2c3e50; }
+  #journey-map .band.ml    { background: #399de5; }
+  #journey-map .track { position: relative; display: grid; grid-template-columns: repeat(14, 1fr); align-items: center; height: 70px; }
+  #journey-map .rail, #journey-map .fill { position: absolute; left: 3.57%; height: 6px; top: 32px; border-radius: 3px; }
+  #journey-map .rail { right: 3.57%; background: #e3e6ea; }
+  #journey-map .fill { width: 0; background: linear-gradient(90deg, #e58139 0%, #e58139 42%, #2c3e50 46%, #399de5 50%, #399de5 100%);
               background-size: var(--full, 100%) 100%; transition: width 0.35s ease; }
-  #jm .stop { position: relative; z-index: 1; justify-self: center; width: 46px; height: 46px; border-radius: 50%;
+  #journey-map .stop { position: relative; z-index: 1; justify-self: center; width: 46px; height: 46px; border-radius: 50%;
               border: 3px solid #c5cbd3; background: #fff; color: #7f8c8d; font-weight: 700; font-size: 18px;
               display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; user-select: none; }
-  #jm .stop.f.seen { border-color: #e58139; background: #fdf0e6; color: #b85f1d; }
-  #jm .stop.m.seen { border-color: #399de5; background: #e8f4fc; color: #1f6fa8; }
-  #jm .stop.mile { border-radius: 8px; transform: rotate(45deg); width: 40px; height: 40px; }
-  #jm .stop.mile span { transform: rotate(-45deg); }
-  #jm .stop.mile.seen { border-color: #2c3e50; background: #2c3e50; color: #fff; }
-  #jm .stop.f.cur { background: #e58139; border-color: #e58139; color: #fff; box-shadow: 0 0 0 5px rgba(229,129,57,0.25); }
-  #jm .stop.m.cur { background: #399de5; border-color: #399de5; color: #fff; box-shadow: 0 0 0 5px rgba(57,157,229,0.25); }
-  #jm .stop.mile.cur { box-shadow: 0 0 0 5px rgba(44,62,80,0.25); }
-  #jm .stop:hover { transform: scale(1.08); }
-  #jm .stop.mile:hover { transform: rotate(45deg) scale(1.08); }
-  #jm .panel { margin-top: 10px; border: 2px solid #43464B; border-left-width: 10px; border-radius: 10px; background: #fafafa;
+  #journey-map .stop.f.seen { border-color: #e58139; background: #fdf0e6; color: #b85f1d; }
+  #journey-map .stop.m.seen { border-color: #399de5; background: #e8f4fc; color: #1f6fa8; }
+  #journey-map .stop.mile { border-radius: 8px; transform: rotate(45deg); width: 40px; height: 40px; }
+  #journey-map .stop.mile span { transform: rotate(-45deg); }
+  #journey-map .stop.mile.seen { border-color: #2c3e50; background: #2c3e50; color: #fff; }
+  #journey-map .stop.f.cur { background: #e58139; border-color: #e58139; color: #fff; box-shadow: 0 0 0 5px rgba(229,129,57,0.25); }
+  #journey-map .stop.m.cur { background: #399de5; border-color: #399de5; color: #fff; box-shadow: 0 0 0 5px rgba(57,157,229,0.25); }
+  #journey-map .stop.mile.cur { box-shadow: 0 0 0 5px rgba(44,62,80,0.25); }
+  #journey-map .stop:hover { transform: scale(1.08); }
+  #journey-map .stop.mile:hover { transform: rotate(45deg) scale(1.08); }
+  #journey-map .panel { margin-top: 10px; border: 2px solid #43464B; border-left-width: 10px; border-radius: 10px; background: #fafafa;
                padding: 12px 18px; min-height: 205px; box-sizing: border-box; }
-  #jm .panel.f { border-left-color: #e58139; } #jm .panel.m { border-left-color: #399de5; } #jm .panel.mile { border-left-color: #2c3e50; }
-  #jm .tag { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; }
-  #jm .ttl { font-size: 28px; font-weight: 700; margin: 2px 0 2px; }
-  #jm .chs { font-size: 15px; color: #7f8c8d; margin-bottom: 10px; }
-  #jm .snip { font-family: var(--r-code-font, monospace); font-size: 21px; background: #2c3e50; color: #fff; border-radius: 6px;
+  #journey-map .panel.f { border-left-color: #e58139; } #journey-map .panel.m { border-left-color: #399de5; } #journey-map .panel.mile { border-left-color: #2c3e50; }
+  #journey-map .tag { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; }
+  #journey-map .ttl { font-size: 28px; font-weight: 700; margin: 2px 0 2px; }
+  #journey-map .chs { font-size: 15px; color: #7f8c8d; margin-bottom: 10px; }
+  #journey-map .snip { font-family: var(--r-code-font, monospace); font-size: 21px; background: #2c3e50; color: #fff; border-radius: 6px;
               padding: 8px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #jm .snip.idea { font-family: inherit; font-style: italic; background: #eef1f4; color: #2c3e50; white-space: normal; }
-  #jm .why { margin-top: 10px; font-size: 19px; }
-  #jm .arc { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 22px; flex-wrap: wrap; }
-  #jm .arc code { font-size: 20px; padding: 6px 12px; border-radius: 6px; color: #fff; }
-  #jm .arc .a { background: #e58139; } #jm .arc .b { background: #399de5; }
-  #jm .arc .arrow { font-size: 26px; color: #2c3e50; }
-  #jm .hint { text-align: center; color: #7f8c8d; font-size: 17px; margin-top: 18px; }
-  #jm .ctrl { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 10px; }
-  #jm button { font-size: 16px; padding: 5px 16px; border-radius: 6px; border: 2px solid #2c3e50; background: #fff; color: #2c3e50; cursor: pointer; }
-  #jm button:hover { background: #2c3e50; color: #fff; }
-  #jm .count { font-size: 15px; color: #7f8c8d; min-width: 110px; text-align: center; }
+  #journey-map .snip.idea { font-family: inherit; font-style: italic; background: #eef1f4; color: #2c3e50; white-space: normal; }
+  #journey-map .why { margin-top: 10px; font-size: 19px; }
+  #journey-map .arc { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 22px; flex-wrap: wrap; }
+  #journey-map .arc code { font-size: 20px; padding: 6px 12px; border-radius: 6px; color: #fff; }
+  #journey-map .arc .a { background: #e58139; } #journey-map .arc .b { background: #399de5; }
+  #journey-map .arc .arrow { font-size: 26px; color: #2c3e50; }
+  #journey-map .hint { text-align: center; color: #7f8c8d; font-size: 17px; margin-top: 18px; }
+  #journey-map .ctrl { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 10px; }
+  #journey-map button { font-size: 16px; padding: 5px 16px; border-radius: 6px; border: 2px solid #2c3e50; background: #fff; color: #2c3e50; cursor: pointer; }
+  #journey-map button:hover { background: #2c3e50; color: #fff; }
+  #journey-map .count { font-size: 15px; color: #7f8c8d; min-width: 110px; text-align: center; }
 </style>
 
-<div id="jm">
+<div id="journey-map">
   <div class="bands">
     <div class="band found">Foundations: Python &amp; data wrangling</div>
     <div class="band mid">Milestone</div>
     <div class="band ml">Machine learning</div>
   </div>
-  <div class="track" id="jm-track">
+  <div class="track" id="journey-map-track">
     <div class="rail"></div>
-    <div class="fill" id="jm-fill"></div>
+    <div class="fill" id="journey-map-fill"></div>
   </div>
-  <div class="panel" id="jm-panel"></div>
+  <div class="panel" id="journey-map-panel"></div>
   <div class="ctrl">
-    <button id="jm-prev">&#9664; Back</button>
-    <span class="count" id="jm-count">Start</span>
-    <button id="jm-next">Next &#9654;</button>
+    <button id="journey-map-prev">&#9664; Back</button>
+    <span class="count" id="journey-map-count">Start</span>
+    <button id="journey-map-next">Next &#9654;</button>
   </div>
 </div>
 
@@ -175,8 +175,8 @@ def slider_steps(n_fixed, n_steps, traces_per_step, labels, titles):
     {n: 14, k: 'm', t: 'Modern ML & Your Learning Roadmap', c: 'Ch. 33–34: modern ML algorithms, ML roadmap',
      s: 'XGBRegressor(n_estimators=100, random_state=42)', w: 'Gradient boosting, a first look at neural nets and GenAI, and where you go from here.'},
   ];
-  const track = document.getElementById('jm-track'), fill = document.getElementById('jm-fill');
-  const panel = document.getElementById('jm-panel'), count = document.getElementById('jm-count');
+  const track = document.getElementById('journey-map-track'), fill = document.getElementById('journey-map-fill');
+  const panel = document.getElementById('journey-map-panel'), count = document.getElementById('journey-map-count');
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const stops = M.map((m, i) => {
     const d = document.createElement('div');
@@ -213,8 +213,8 @@ def slider_steps(n_fixed, n_steps, traces_per_step, labels, titles):
       '<div class="why">' + esc(m.w) + '</div>';
     count.textContent = 'Module ' + m.n + ' of 14';
   }
-  document.getElementById('jm-prev').addEventListener('click', () => show(cur - 1));
-  document.getElementById('jm-next').addEventListener('click', () => show(cur + 1));
+  document.getElementById('journey-map-prev').addEventListener('click', () => show(cur - 1));
+  document.getElementById('journey-map-next').addEventListener('click', () => show(cur + 1));
   show(0);
 })();
 </script>
@@ -426,44 +426,44 @@ Huge pre-trained networks (ChatGPT, Gemini, Claude). You **use** them through AP
 
 ```{=html}
 <style>
-  #pyp { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.1em; }
-  #pyp .lead { font-size: 19px; color: #7f8c8d; margin-bottom: 10px; }
-  #pyp .wrap { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
-  #pyp .picks { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  #pyp .pick { border: 2px solid #c5cbd3; border-radius: 10px; background: #fff; padding: 8px 12px; cursor: pointer;
+  #pick-path { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.1em; }
+  #pick-path .lead { font-size: 19px; color: #7f8c8d; margin-bottom: 10px; }
+  #pick-path .wrap { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+  #pick-path .picks { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  #pick-path .pick { border: 2px solid #c5cbd3; border-radius: 10px; background: #fff; padding: 8px 12px; cursor: pointer;
                user-select: none; transition: all 0.2s ease; display: flex; align-items: center; gap: 10px; }
-  #pyp .pick .ic { flex: 0 0 34px; height: 34px; border-radius: 50%; background: #eef1f4; color: #2c3e50;
+  #pick-path .pick .ic { flex: 0 0 34px; height: 34px; border-radius: 50%; background: #eef1f4; color: #2c3e50;
                    font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
-  #pyp .pick .lb { font-weight: 700; font-size: 19px; }
-  #pyp .pick .sb { font-size: 14px; color: #7f8c8d; }
-  #pyp .pick:hover { border-color: #e58139; transform: translateX(3px); }
-  #pyp .pick.cur { border-color: #e58139; background: #fdf0e6; box-shadow: 0 0 0 4px rgba(229,129,57,0.2); }
-  #pyp .pick.cur .ic { background: #e58139; color: #fff; }
-  #pyp .card { border: 2px solid #43464B; border-left: 10px solid #2c3e50; border-radius: 10px; background: #fafafa;
+  #pick-path .pick .lb { font-weight: 700; font-size: 19px; }
+  #pick-path .pick .sb { font-size: 14px; color: #7f8c8d; }
+  #pick-path .pick:hover { border-color: #e58139; transform: translateX(3px); }
+  #pick-path .pick.cur { border-color: #e58139; background: #fdf0e6; box-shadow: 0 0 0 4px rgba(229,129,57,0.2); }
+  #pick-path .pick.cur .ic { background: #e58139; color: #fff; }
+  #pick-path .card { border: 2px solid #43464B; border-left: 10px solid #2c3e50; border-radius: 10px; background: #fafafa;
                padding: 12px 18px; min-height: 452px; box-sizing: border-box; }
-  #pyp .card.on { border-left-color: #e58139; }
-  #pyp .tag { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; }
-  #pyp .row { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: #fff; border: 1px solid #e3e6ea;
+  #pick-path .card.on { border-left-color: #e58139; }
+  #pick-path .tag { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; }
+  #pick-path .row { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: #fff; border: 1px solid #e3e6ea;
               opacity: 0; transform: translateY(6px); transition: opacity 0.3s ease, transform 0.3s ease; }
-  #pyp .row.show { opacity: 1; transform: none; }
-  #pyp .row .k { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
-  #pyp .row .v { font-size: 23px; font-weight: 700; margin: 1px 0 2px; }
-  #pyp .row .d { font-size: 16px; color: #43464B; }
-  #pyp .row.dir { border-left: 6px solid #e58139; } #pyp .row.dir .k { color: #b85f1d; }
-  #pyp .row.role { border-left: 6px solid #399de5; } #pyp .row.role .k { color: #1f6fa8; }
-  #pyp .row.res { border-left: 6px solid #2c3e50; background: #2c3e50; color: #fff; }
-  #pyp .row.res .k { color: #c5cbd3; } #pyp .row.res .d { color: #e3e6ea; }
-  #pyp .row.res .v { font-size: 21px; }
-  #pyp .src { margin-top: 8px; font-size: 13px; color: #7f8c8d; text-align: right; }
-  #pyp .idle { text-align: center; padding-top: 110px; color: #7f8c8d; }
-  #pyp .idle .big { font-size: 30px; font-weight: 700; color: #2c3e50; margin-bottom: 8px; }
+  #pick-path .row.show { opacity: 1; transform: none; }
+  #pick-path .row .k { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  #pick-path .row .v { font-size: 23px; font-weight: 700; margin: 1px 0 2px; }
+  #pick-path .row .d { font-size: 16px; color: #43464B; }
+  #pick-path .row.dir { border-left: 6px solid #e58139; } #pick-path .row.dir .k { color: #b85f1d; }
+  #pick-path .row.role { border-left: 6px solid #399de5; } #pick-path .row.role .k { color: #1f6fa8; }
+  #pick-path .row.res { border-left: 6px solid #2c3e50; background: #2c3e50; color: #fff; }
+  #pick-path .row.res .k { color: #c5cbd3; } #pick-path .row.res .d { color: #e3e6ea; }
+  #pick-path .row.res .v { font-size: 21px; }
+  #pick-path .src { margin-top: 8px; font-size: 13px; color: #7f8c8d; text-align: right; }
+  #pick-path .idle { text-align: center; padding-top: 110px; color: #7f8c8d; }
+  #pick-path .idle .big { font-size: 30px; font-weight: 700; color: #2c3e50; margin-bottom: 8px; }
 </style>
 
-<div id="pyp">
+<div id="pick-path">
   <div class="lead">What do you want to work on next? Pick the one that pulls you hardest.</div>
   <div class="wrap">
-    <div class="picks" id="pyp-picks"></div>
-    <div class="card" id="pyp-card"></div>
+    <div class="picks" id="pick-path-picks"></div>
+    <div class="card" id="pick-path-card"></div>
   </div>
 </div>
 
@@ -520,7 +520,7 @@ Huge pre-trained networks (ChatGPT, Gemini, Claude). You **use** them through AP
      rsd: 'How to Learn: Communication and Storytelling',
      src: 'Essential Adjacent Skills · Career Paths'},
   ];
-  const picks = document.getElementById('pyp-picks'), card = document.getElementById('pyp-card');
+  const picks = document.getElementById('pick-path-picks'), card = document.getElementById('pick-path-card');
   const esc = s => s.replace(/&(?!#?\w+;)/g, '&amp;').replace(/</g, '&lt;');
   const tiles = P.map((p, i) => {
     const d = document.createElement('div');
@@ -572,25 +572,25 @@ Close with Chapter 34's "Your First Steps": choose one area that genuinely inter
 
 ```{=html}
 <style>
-  #c34 { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.2em; }
-  #c34 .top { display: grid; grid-template-columns: 230px 1fr; gap: 16px; align-items: stretch; }
-  #c34 .book { background: #2c3e50; color: #fff; border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; }
-  #c34 .book .n { font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #c5cbd3; }
-  #c34 .book .t { font-size: 26px; font-weight: 700; margin: 4px 0 6px; line-height: 1.15; }
-  #c34 .book .s { font-size: 15px; color: #e3e6ea; }
-  #c34 .secs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  #c34 .sec { border: 2px solid #c5cbd3; border-top: 8px solid #399de5; border-radius: 10px; background: #fafafa; padding: 10px 12px; }
-  #c34 .sec .h { font-size: 21px; font-weight: 700; margin-bottom: 4px; }
-  #c34 .sec .d { font-size: 16px; color: #43464B; }
-  #c34 .sec .from { margin-top: 6px; font-size: 13px; color: #7f8c8d; font-style: italic; }
-  #c34 .proj { margin-top: 16px; border: 2px solid #43464B; border-left: 10px solid #e58139; border-radius: 10px; background: #fdf0e6; padding: 10px 16px; }
-  #c34 .proj .h { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
-  #c34 .ticks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  #c34 .tick { background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 16px; }
-  #c34 .tick b { display: block; font-size: 15px; color: #b85f1d; }
+  #chapter-34 { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.2em; }
+  #chapter-34 .top { display: grid; grid-template-columns: 230px 1fr; gap: 16px; align-items: stretch; }
+  #chapter-34 .book { background: #2c3e50; color: #fff; border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; }
+  #chapter-34 .book .n { font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #c5cbd3; }
+  #chapter-34 .book .t { font-size: 26px; font-weight: 700; margin: 4px 0 6px; line-height: 1.15; }
+  #chapter-34 .book .s { font-size: 15px; color: #e3e6ea; }
+  #chapter-34 .secs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  #chapter-34 .sec { border: 2px solid #c5cbd3; border-top: 8px solid #399de5; border-radius: 10px; background: #fafafa; padding: 10px 12px; }
+  #chapter-34 .sec .h { font-size: 21px; font-weight: 700; margin-bottom: 4px; }
+  #chapter-34 .sec .d { font-size: 16px; color: #43464B; }
+  #chapter-34 .sec .from { margin-top: 6px; font-size: 13px; color: #7f8c8d; font-style: italic; }
+  #chapter-34 .proj { margin-top: 16px; border: 2px solid #43464B; border-left: 10px solid #e58139; border-radius: 10px; background: #fdf0e6; padding: 10px 16px; }
+  #chapter-34 .proj .h { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  #chapter-34 .ticks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  #chapter-34 .tick { background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 16px; }
+  #chapter-34 .tick b { display: block; font-size: 15px; color: #b85f1d; }
 </style>
 
-<div id="c34">
+<div id="chapter-34">
   <div class="top">
     <div class="book">
       <div class="n">Chapter 34</div>
@@ -630,29 +630,29 @@ The orange strip uses the first three qualities from Chapter 34's "What Makes a 
 
 ```{=html}
 <style>
-  #w80 { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.3em;
+  #eighty-twenty { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.3em;
          display: grid; grid-template-columns: 390px 1fr; gap: 28px; align-items: center; }
-  #w80 .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
-  #w80 .sq { aspect-ratio: 1; border-radius: 5px; background: #e3e6ea; transform: scale(0.4); opacity: 0;
+  #eighty-twenty .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+  #eighty-twenty .sq { aspect-ratio: 1; border-radius: 5px; background: #e3e6ea; transform: scale(0.4); opacity: 0;
              transition: transform 0.3s ease, opacity 0.3s ease, background 0.3s ease; }
-  #w80.go .sq { transform: none; opacity: 1; }
-  #w80.go .sq.y { background: #399de5; }
-  #w80.go .sq.y.lin { background: #e58139; }
-  #w80 .cap { margin-top: 8px; font-size: 15px; color: #7f8c8d; text-align: center; }
-  #w80 .big { font-size: 64px; font-weight: 700; line-height: 1; color: #399de5; }
-  #w80 .big span { color: #2c3e50; font-size: 30px; }
-  #w80 .lbl { font-size: 22px; font-weight: 700; margin: 6px 0 12px; }
-  #w80 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  #w80 .chip { font-size: 17px; padding: 4px 12px; border-radius: 999px; color: #fff; background: #399de5; }
-  #w80 .chip.o { background: #e58139; }
-  #w80 .rest { border-left: 6px solid #c5cbd3; padding: 4px 12px; font-size: 17px; color: #43464B; margin-bottom: 16px; }
-  #w80 .msg { background: #2c3e50; color: #fff; border-radius: 10px; padding: 12px 16px; font-size: 20px; }
-  #w80 .msg b { color: #f5b17f; }
+  #eighty-twenty.go .sq { transform: none; opacity: 1; }
+  #eighty-twenty.go .sq.y { background: #399de5; }
+  #eighty-twenty.go .sq.y.lin { background: #e58139; }
+  #eighty-twenty .cap { margin-top: 8px; font-size: 15px; color: #7f8c8d; text-align: center; }
+  #eighty-twenty .big { font-size: 64px; font-weight: 700; line-height: 1; color: #399de5; }
+  #eighty-twenty .big span { color: #2c3e50; font-size: 30px; }
+  #eighty-twenty .lbl { font-size: 22px; font-weight: 700; margin: 6px 0 12px; }
+  #eighty-twenty .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  #eighty-twenty .chip { font-size: 17px; padding: 4px 12px; border-radius: 999px; color: #fff; background: #399de5; }
+  #eighty-twenty .chip.o { background: #e58139; }
+  #eighty-twenty .rest { border-left: 6px solid #c5cbd3; padding: 4px 12px; font-size: 17px; color: #43464B; margin-bottom: 16px; }
+  #eighty-twenty .msg { background: #2c3e50; color: #fff; border-radius: 10px; padding: 12px 16px; font-size: 20px; }
+  #eighty-twenty .msg b { color: #f5b17f; }
 </style>
 
-<div id="w80">
+<div id="eighty-twenty">
   <div>
-    <div class="grid" id="w80-grid"></div>
+    <div class="grid" id="eighty-twenty-grid"></div>
     <div class="cap">100 real-world data science problems</div>
   </div>
   <div>
@@ -671,7 +671,7 @@ The orange strip uses the first three qualities from Chapter 34's "What Makes a 
 
 <script>
 (function () {
-  const grid = document.getElementById('w80-grid'), box = document.getElementById('w80');
+  const grid = document.getElementById('eighty-twenty-grid'), box = document.getElementById('eighty-twenty');
   for (let i = 0; i < 100; i++) {
     const s = document.createElement('div');
     // 80 solvable squares fill row by row; the first 40 are the regression family (orange), the rest trees (blue)
@@ -769,32 +769,32 @@ Take notes during the discussion, or ask a student volunteer to capture them.
 
 ```{=html}
 <style>
-  #sc { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.3em;
+  #churn-scenario { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.3em;
         display: grid; grid-template-columns: 340px 1fr; gap: 26px; align-items: start; }
-  #sc .role { font-size: 19px; color: #43464B; margin-bottom: 14px; }
-  #sc .cost { border: 2px solid #43464B; border-left: 10px solid #e58139; border-radius: 10px; background: #fafafa; padding: 12px 16px; }
-  #sc .cost .tag { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; }
-  #sc .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-  #sc .row .lb { flex: 0 0 74px; font-size: 16px; font-weight: 700; }
-  #sc .coins { display: flex; gap: 4px; flex-wrap: wrap; }
-  #sc .coin { width: 24px; height: 24px; border-radius: 50%; background: #e58139; }
-  #sc .coin.keep { background: #399de5; }
-  #sc .coin.maybe { background: #fff; border: 2px dashed #e58139; box-sizing: border-box; }
-  #sc .big { font-size: 40px; font-weight: 700; color: #e58139; margin-top: 10px; line-height: 1; }
-  #sc .big span { display: block; font-size: 18px; line-height: 1.3; color: #2c3e50; font-weight: 400; margin-top: 4px; }
-  #sc .goals-h { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; margin-bottom: 8px; }
-  #sc .goals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  #sc .goal { border: 2px solid #c5cbd3; border-radius: 10px; background: #fff; padding: 10px 14px; }
-  #sc .goal .n { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: #2c3e50; color: #fff;
+  #churn-scenario .role { font-size: 19px; color: #43464B; margin-bottom: 14px; }
+  #churn-scenario .cost { border: 2px solid #43464B; border-left: 10px solid #e58139; border-radius: 10px; background: #fafafa; padding: 12px 16px; }
+  #churn-scenario .cost .tag { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; }
+  #churn-scenario .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  #churn-scenario .row .lb { flex: 0 0 74px; font-size: 16px; font-weight: 700; }
+  #churn-scenario .coins { display: flex; gap: 4px; flex-wrap: wrap; }
+  #churn-scenario .coin { width: 24px; height: 24px; border-radius: 50%; background: #e58139; }
+  #churn-scenario .coin.keep { background: #399de5; }
+  #churn-scenario .coin.maybe { background: #fff; border: 2px dashed #e58139; box-sizing: border-box; }
+  #churn-scenario .big { font-size: 40px; font-weight: 700; color: #e58139; margin-top: 10px; line-height: 1; }
+  #churn-scenario .big span { display: block; font-size: 18px; line-height: 1.3; color: #2c3e50; font-weight: 400; margin-top: 4px; }
+  #churn-scenario .goals-h { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; margin-bottom: 8px; }
+  #churn-scenario .goals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #churn-scenario .goal { border: 2px solid #c5cbd3; border-radius: 10px; background: #fff; padding: 10px 14px; }
+  #churn-scenario .goal .n { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: #2c3e50; color: #fff;
                  font-weight: 700; font-size: 16px; align-items: center; justify-content: center; margin-right: 8px; }
-  #sc .goal .v { font-size: 24px; font-weight: 700; }
-  #sc .goal .d { font-size: 17px; margin-top: 4px; }
-  #sc .goal .w { font-size: 14px; color: #7f8c8d; margin-top: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
-  #sc .goal.p1 { border-color: #e58139; } #sc .goal.p1 .n { background: #e58139; }
-  #sc .goal.p2 { border-color: #399de5; } #sc .goal.p2 .n { background: #399de5; }
+  #churn-scenario .goal .v { font-size: 24px; font-weight: 700; }
+  #churn-scenario .goal .d { font-size: 17px; margin-top: 4px; }
+  #churn-scenario .goal .w { font-size: 14px; color: #7f8c8d; margin-top: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+  #churn-scenario .goal.p1 { border-color: #e58139; } #churn-scenario .goal.p1 .n { background: #e58139; }
+  #churn-scenario .goal.p2 { border-color: #399de5; } #churn-scenario .goal.p2 .n { background: #399de5; }
 </style>
 
-<div id="sc">
+<div id="churn-scenario">
   <div>
     <div class="role">You're a <b>data scientist at Regork Telecom</b> (phone, internet and streaming). Customers leaving for competitors is costing the company millions a year.</div>
     <div class="cost">
@@ -832,65 +832,65 @@ Take notes during the discussion, or ask a student volunteer to capture them.
 
 ```{=html}
 <style>
-  #pc { font-size: 19px; line-height: 1.3; color: #2c3e50; margin-top: 0.1em; }
-  #pc .lede { font-size: 20px; margin-bottom: 10px; min-height: 52px; }
-  #pc .flow { display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr; align-items: stretch; }
-  #pc .arrow { display: flex; align-items: center; justify-content: center; font-size: 28px; color: #c5cbd3; transition: color 0.3s ease; }
-  #pc .arrow.on { color: #2c3e50; }
-  #pc .card { border: 2px solid #e3e6ea; border-top-width: 10px; border-radius: 10px; background: #fafafa; padding: 8px 12px 10px;
+  #parts-connect { font-size: 19px; line-height: 1.3; color: #2c3e50; margin-top: 0.1em; }
+  #parts-connect .lede { font-size: 20px; margin-bottom: 10px; min-height: 52px; }
+  #parts-connect .flow { display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr; align-items: stretch; }
+  #parts-connect .arrow { display: flex; align-items: center; justify-content: center; font-size: 28px; color: #c5cbd3; transition: color 0.3s ease; }
+  #parts-connect .arrow.on { color: #2c3e50; }
+  #parts-connect .card { border: 2px solid #e3e6ea; border-top-width: 10px; border-radius: 10px; background: #fafafa; padding: 8px 12px 10px;
               box-sizing: border-box; display: flex; flex-direction: column; opacity: 0.28; filter: grayscale(1);
               transition: opacity 0.35s ease, filter 0.35s ease, box-shadow 0.35s ease; }
-  #pc .card.on { opacity: 1; filter: none; }
-  #pc .card.cur { box-shadow: 0 4px 14px rgba(44,62,80,0.18); }
-  #pc .card.p1.on { border-color: #e58139; } #pc .card.p2.on { border-color: #2c3e50; } #pc .card.p3.on { border-color: #399de5; }
-  #pc .head { display: flex; justify-content: space-between; align-items: center; }
-  #pc .pn { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; }
-  #pc .pts { font-size: 15px; font-weight: 700; color: #fff; border-radius: 12px; padding: 1px 10px; }
-  #pc .p1 .pts { background: #e58139; } #pc .p2 .pts { background: #2c3e50; } #pc .p3 .pts { background: #399de5; }
-  #pc .ttl { font-size: 23px; font-weight: 700; margin: 2px 0 6px; }
-  #pc .chips { display: flex; flex-direction: column; gap: 3px; }
-  #pc .chip { font-size: 14px; line-height: 1.2; padding: 2px 8px; border-radius: 5px; border: 2px solid #c5cbd3; background: #fff;
+  #parts-connect .card.on { opacity: 1; filter: none; }
+  #parts-connect .card.cur { box-shadow: 0 4px 14px rgba(44,62,80,0.18); }
+  #parts-connect .card.p1.on { border-color: #e58139; } #parts-connect .card.p2.on { border-color: #2c3e50; } #parts-connect .card.p3.on { border-color: #399de5; }
+  #parts-connect .head { display: flex; justify-content: space-between; align-items: center; }
+  #parts-connect .pn { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; }
+  #parts-connect .pts { font-size: 15px; font-weight: 700; color: #fff; border-radius: 12px; padding: 1px 10px; }
+  #parts-connect .p1 .pts { background: #e58139; } #parts-connect .p2 .pts { background: #2c3e50; } #parts-connect .p3 .pts { background: #399de5; }
+  #parts-connect .ttl { font-size: 23px; font-weight: 700; margin: 2px 0 6px; }
+  #parts-connect .chips { display: flex; flex-direction: column; gap: 3px; }
+  #parts-connect .chip { font-size: 14px; line-height: 1.2; padding: 2px 8px; border-radius: 5px; border: 2px solid #c5cbd3; background: #fff;
               display: flex; justify-content: space-between; transition: all 0.3s ease; }
-  #pc .chip b { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
-  #pc .p1 .chip.sig { border-color: #e58139; } #pc .p1 .chip.sig b { color: #b85f1d; }
-  #pc .chip.noise { border-style: dashed; color: #7f8c8d; background: #f1f2f4; }
-  #pc .chip.noise b { color: #7f8c8d; }
-  #pc .p2 .chip { border-color: #2c3e50; }
-  #pc .p2 .chip.noise { border-color: #7f8c8d; }
-  #pc .p3 .chip { border-color: #399de5; }
-  #pc .p3 .chip.noise { text-decoration: line-through; opacity: 0.45; border-color: #c5cbd3; }
-  #pc .mid { display: flex; gap: 10px; align-items: flex-end; margin-top: 8px; flex: 1; }
-  #pc .ops { flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.2; align-self: center; }
-  #pc .op { background: #eef1f4; border-radius: 5px; padding: 2px 8px; line-height: 1.2; }
-  #pc .p3 .op { background: #e8f4fc; }
-  #pc .meter { position: relative; width: 64px; height: 84px; border-left: 2px solid #c5cbd3; border-bottom: 2px solid #c5cbd3; }
-  #pc .bar { position: absolute; bottom: 0; left: 12px; width: 40px; height: 0; border-radius: 4px 4px 0 0; transition: height 0.6s ease; }
-  #pc .p2 .bar { background: #2c3e50; } #pc .p3 .bar { background: #399de5; }
-  #pc .bench { position: absolute; left: -2px; right: -6px; bottom: 55%; border-top: 3px dashed #e58139; opacity: 0; transition: opacity 0.4s ease 0.3s; }
-  #pc .on .bench { opacity: 1; }
-  #pc .mlabel { font-size: 12px; line-height: 1.2; color: #7f8c8d; text-align: center; width: 64px; margin-top: 2px; }
-  #pc .take { margin-top: 8px; font-size: 16px; font-weight: 700; line-height: 1.2; }
-  #pc .p1 .take { color: #b85f1d; } #pc .p2 .take { color: #2c3e50; } #pc .p3 .take { color: #1f6fa8; }
-  #pc .eda-note { margin-top: 8px; font-size: 15px; line-height: 1.2; color: #43464B; flex: 1; }
-  #pc .bm { color: #e58139; }
-  #pc .key { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font-size: 15px; color: #43464B;
+  #parts-connect .chip b { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+  #parts-connect .p1 .chip.sig { border-color: #e58139; } #parts-connect .p1 .chip.sig b { color: #b85f1d; }
+  #parts-connect .chip.noise { border-style: dashed; color: #7f8c8d; background: #f1f2f4; }
+  #parts-connect .chip.noise b { color: #7f8c8d; }
+  #parts-connect .p2 .chip { border-color: #2c3e50; }
+  #parts-connect .p2 .chip.noise { border-color: #7f8c8d; }
+  #parts-connect .p3 .chip { border-color: #399de5; }
+  #parts-connect .p3 .chip.noise { text-decoration: line-through; opacity: 0.45; border-color: #c5cbd3; }
+  #parts-connect .mid { display: flex; gap: 10px; align-items: flex-end; margin-top: 8px; flex: 1; }
+  #parts-connect .ops { flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.2; align-self: center; }
+  #parts-connect .op { background: #eef1f4; border-radius: 5px; padding: 2px 8px; line-height: 1.2; }
+  #parts-connect .p3 .op { background: #e8f4fc; }
+  #parts-connect .meter { position: relative; width: 64px; height: 84px; border-left: 2px solid #c5cbd3; border-bottom: 2px solid #c5cbd3; }
+  #parts-connect .bar { position: absolute; bottom: 0; left: 12px; width: 40px; height: 0; border-radius: 4px 4px 0 0; transition: height 0.6s ease; }
+  #parts-connect .p2 .bar { background: #2c3e50; } #parts-connect .p3 .bar { background: #399de5; }
+  #parts-connect .bench { position: absolute; left: -2px; right: -6px; bottom: 55%; border-top: 3px dashed #e58139; opacity: 0; transition: opacity 0.4s ease 0.3s; }
+  #parts-connect .on .bench { opacity: 1; }
+  #parts-connect .mlabel { font-size: 12px; line-height: 1.2; color: #7f8c8d; text-align: center; width: 64px; margin-top: 2px; }
+  #parts-connect .take { margin-top: 8px; font-size: 16px; font-weight: 700; line-height: 1.2; }
+  #parts-connect .p1 .take { color: #b85f1d; } #parts-connect .p2 .take { color: #2c3e50; } #parts-connect .p3 .take { color: #1f6fa8; }
+  #parts-connect .eda-note { margin-top: 8px; font-size: 15px; line-height: 1.2; color: #43464B; flex: 1; }
+  #parts-connect .bm { color: #e58139; }
+  #parts-connect .key { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font-size: 15px; color: #43464B;
              opacity: 0; transition: opacity 0.4s ease; }
-  #pc .key.on { opacity: 1; }
-  #pc .key i { display: inline-block; width: 34px; border-top: 3px dashed #e58139; }
-  #pc .total { display: grid; grid-template-columns: 35fr 35fr 30fr; gap: 3px; margin-top: 8px; height: 26px; }
-  #pc .seg { border-radius: 4px; background: #e3e6ea; color: #fff; font-size: 14px; font-weight: 700; display: flex;
+  #parts-connect .key.on { opacity: 1; }
+  #parts-connect .key i { display: inline-block; width: 34px; border-top: 3px dashed #e58139; }
+  #parts-connect .total { display: grid; grid-template-columns: 35fr 35fr 30fr; gap: 3px; margin-top: 8px; height: 26px; }
+  #parts-connect .seg { border-radius: 4px; background: #e3e6ea; color: #fff; font-size: 14px; font-weight: 700; display: flex;
              align-items: center; justify-content: center; transition: background 0.35s ease; }
-  #pc .seg.s1.on { background: #e58139; } #pc .seg.s2.on { background: #2c3e50; } #pc .seg.s3.on { background: #399de5; }
-  #pc .ctrl { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 8px; }
-  #pc button { font-size: 16px; padding: 4px 16px; border-radius: 6px; border: 2px solid #2c3e50; background: #fff; color: #2c3e50; cursor: pointer; }
-  #pc button:hover { background: #2c3e50; color: #fff; }
-  #pc .count { font-size: 15px; color: #7f8c8d; min-width: 110px; text-align: center; }
+  #parts-connect .seg.s1.on { background: #e58139; } #parts-connect .seg.s2.on { background: #2c3e50; } #parts-connect .seg.s3.on { background: #399de5; }
+  #parts-connect .ctrl { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 8px; }
+  #parts-connect button { font-size: 16px; padding: 4px 16px; border-radius: 6px; border: 2px solid #2c3e50; background: #fff; color: #2c3e50; cursor: pointer; }
+  #parts-connect button:hover { background: #2c3e50; color: #fff; }
+  #parts-connect .count { font-size: 15px; color: #7f8c8d; min-width: 110px; text-align: center; }
 </style>
 
-<div id="pc">
-  <div class="lede" id="pc-lede"></div>
+<div id="parts-connect">
+  <div class="lede" id="parts-connect-lede"></div>
   <div class="flow">
-    <div class="card p1" id="pc-c1">
+    <div class="card p1" id="parts-connect-c1">
       <div class="head"><span class="pn">Part 1 &middot; EDA</span><span class="pts">35 pts</span></div>
       <div class="ttl">Find the signal and the noise</div>
       <div class="chips">
@@ -903,8 +903,8 @@ Take notes during the discussion, or ask a student volunteer to capture them.
       <div class="eda-note">Plots and churn rates tell you which columns move with <code>Status</code> and which are just along for the ride.</div>
       <div class="take">Output: your list of signal and noise</div>
     </div>
-    <div class="arrow" id="pc-a1">&#10140;</div>
-    <div class="card p2" id="pc-c2">
+    <div class="arrow" id="parts-connect-a1">&#10140;</div>
+    <div class="card p2" id="parts-connect-c2">
       <div class="head"><span class="pn">Part 2 &middot; Structured</span><span class="pts">35 pts</span></div>
       <div class="ttl">Train on every column</div>
       <div class="chips">
@@ -920,12 +920,12 @@ Take notes during the discussion, or ask a student volunteer to capture them.
           <div class="op">Decision tree</div>
           <div class="op">Random forest</div>
         </div>
-        <div><div class="meter"><div class="bar" id="pc-b2"></div><div class="bench"></div></div><div class="mlabel">best model, ROC AUC</div></div>
+        <div><div class="meter"><div class="bar" id="parts-connect-b2"></div><div class="bench"></div></div><div class="mlabel">best model, ROC AUC</div></div>
       </div>
       <div class="take">Output: the <span class="bm">Part 2 benchmark</span></div>
     </div>
-    <div class="arrow" id="pc-a2">&#10140;</div>
-    <div class="card p3" id="pc-c3">
+    <div class="arrow" id="parts-connect-a2">&#10140;</div>
+    <div class="card p3" id="parts-connect-c3">
       <div class="head"><span class="pn">Part 3 &middot; Competition</span><span class="pts">30 pts</span></div>
       <div class="ttl">Drop the noise, then push</div>
       <div class="chips">
@@ -941,21 +941,21 @@ Take notes during the discussion, or ask a student volunteer to capture them.
           <div class="op">Try boosting</div>
           <div class="op">Ensemble models</div>
         </div>
-        <div><div class="meter"><div class="bar" id="pc-b3"></div><div class="bench"></div></div><div class="mlabel">your model, ROC AUC</div></div>
+        <div><div class="meter"><div class="bar" id="parts-connect-b3"></div><div class="bench"></div></div><div class="mlabel">your model, ROC AUC</div></div>
       </div>
       <div class="take">Goal: beat the benchmark</div>
     </div>
   </div>
-  <div class="key" id="pc-key"><i></i><span><b class="bm">Part 2 benchmark (re-scored as ROC AUC)</b>: Part 2 picks its model on F1, so score that model on ROC AUC too and compare like with like.</span></div>
+  <div class="key" id="parts-connect-key"><i></i><span><b class="bm">Part 2 benchmark (re-scored as ROC AUC)</b>: score your Part 2 model's test-set predictions with ROC AUC, then compare Part 3 models to it with CV, not the test set.</span></div>
   <div class="total">
-    <div class="seg s1" id="pc-s1">Part 1 &middot; 35</div>
-    <div class="seg s2" id="pc-s2">Part 2 &middot; 35</div>
-    <div class="seg s3" id="pc-s3">Part 3 &middot; 30</div>
+    <div class="seg s1" id="parts-connect-s1">Part 1 &middot; 35</div>
+    <div class="seg s2" id="parts-connect-s2">Part 2 &middot; 35</div>
+    <div class="seg s3" id="parts-connect-s3">Part 3 &middot; 30</div>
   </div>
   <div class="ctrl">
-    <button id="pc-prev">&#9664; Back</button>
-    <span class="count" id="pc-count">Start</span>
-    <button id="pc-next">Next &#9654;</button>
+    <button id="parts-connect-prev">&#9664; Back</button>
+    <span class="count" id="parts-connect-count">Start</span>
+    <button id="parts-connect-next">Next &#9654;</button>
   </div>
 </div>
 
@@ -964,14 +964,14 @@ Take notes during the discussion, or ask a student volunteer to capture them.
   const L = [
     'The data team dumped <b>all available data</b> into one file: real customer info mixed with internal flags and random IDs. Your job runs in three parts.',
     '<b>Part 1</b> is detective work. A strong EDA tells you which columns carry signal and which are noise, and Part 3 depends on that list.',
-    '<b>Part 2</b> keeps every column on purpose, noise included, and follows a strict workflow. Its best model, re-scored as ROC AUC, is the <b>Part 2 benchmark</b> (dashed line).',
+    '<b>Part 2</b> keeps every column on purpose, noise included, and follows a strict workflow. Its best model\'s test-set predictions, re-scored as ROC AUC, give the <b>Part 2 benchmark</b> (dashed line).',
     '<b>Part 3</b> uses what Part 1 found: drop the noise, tune, ensemble, and try to clear the dashed line. 35 + 35 + 30 = <b>100 points</b>.'
   ];
-  const c = [1, 2, 3].map(i => document.getElementById('pc-c' + i));
-  const s = [1, 2, 3].map(i => document.getElementById('pc-s' + i));
-  const a = [1, 2].map(i => document.getElementById('pc-a' + i));
-  const b2 = document.getElementById('pc-b2'), b3 = document.getElementById('pc-b3'), key = document.getElementById('pc-key');
-  const lede = document.getElementById('pc-lede'), count = document.getElementById('pc-count');
+  const c = [1, 2, 3].map(i => document.getElementById('parts-connect-c' + i));
+  const s = [1, 2, 3].map(i => document.getElementById('parts-connect-s' + i));
+  const a = [1, 2].map(i => document.getElementById('parts-connect-a' + i));
+  const b2 = document.getElementById('parts-connect-b2'), b3 = document.getElementById('parts-connect-b3'), key = document.getElementById('parts-connect-key');
+  const lede = document.getElementById('parts-connect-lede'), count = document.getElementById('parts-connect-count');
   let cur = 0;
   function show(i) {
     cur = Math.max(0, Math.min(3, i));
@@ -985,8 +985,8 @@ Take notes during the discussion, or ask a student volunteer to capture them.
     lede.innerHTML = L[cur];
     count.textContent = cur === 0 ? 'Start' : 'Part ' + cur + ' of 3';
   }
-  document.getElementById('pc-prev').addEventListener('click', () => show(cur - 1));
-  document.getElementById('pc-next').addEventListener('click', () => show(cur + 1));
+  document.getElementById('parts-connect-prev').addEventListener('click', () => show(cur - 1));
+  document.getElementById('parts-connect-next').addEventListener('click', () => show(cur + 1));
   show(0);
 })();
 </script>
@@ -997,7 +997,8 @@ Take notes during the discussion, or ask a student volunteer to capture them.
 
 - **Start:** the data is deliberately messy. The data engineering team dumped everything in, including internal flags and random IDs.
 - **Part 1 (35 points):** EDA isn't busywork. It produces a list of which columns are signal and which are noise. The "?" marks are on purpose: deciding is their job.
-- **Part 2 (35 points):** the guardrails are strict on purpose. Everyone uses every column, noise included, and follows the exact workflow, so the results are comparable. Part 2 picks and reports its best model on F1, but Part 3 is about ranking customers by risk, so students re-score that same Part 2 model as ROC AUC. That number is the **Part 2 benchmark** (the dashed line), and it makes the comparison like for like.
+- **Part 2 (35 points):** the guardrails are strict on purpose. Everyone uses every column, noise included, and follows the exact workflow, so the results are comparable. Part 2 picks and reports its best model on F1, but Part 3 is about ranking customers by risk, so students re-score that model's test-set predictions with ROC AUC. That number is the **Part 2 benchmark** (the dashed line), and it puts Part 2 and Part 3 on the same metric.
+- **How to compare:** Part 3 candidates are checked against the benchmark with cross-validation on the training set, never by re-checking the test set. Going back to the test set to choose a model is test-set peeking.
 - **Part 3 (30 points):** the guardrails come off. The first move is the one Part 1 set up: drop the noise. Then tune, try boosting (the visual from earlier), and ensemble. The bar heights are only illustrative.
 - Point back at Part 1's "noise?" chip: it's the same chip Part 3 drops. A rushed EDA means you don't know what to drop.
 - If asked: the Part 3 grade itself comes from the class curve on the hidden test set, covered in a few slides. The benchmark is how each student checks that their changes actually helped.
@@ -1007,24 +1008,24 @@ Take notes during the discussion, or ask a student volunteer to capture them.
 
 ```{=html}
 <style>
-  #p1 { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.2em; }
-  #p1 .lead { font-size: 20px; margin-bottom: 12px; }
-  #p1 .bar { display: grid; grid-template-columns: 19fr 4fr 12fr; gap: 3px; height: 30px; margin-bottom: 4px; }
-  #p1 .bar div { border-radius: 4px; color: #fff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
-  #p1 .c1 { background: #e58139; } #p1 .c2 { background: #b85f1d; } #p1 .c3 { background: #2c3e50; }
-  #p1 .scale { display: flex; justify-content: space-between; font-size: 14px; color: #7f8c8d; margin-bottom: 14px; }
-  #p1 .cols { display: grid; grid-template-columns: 19fr 9fr 12fr; gap: 12px; }
-  #p1 .col { border: 2px solid #c5cbd3; border-top-width: 8px; border-radius: 10px; background: #fafafa; padding: 8px 12px; }
-  #p1 .col.c1b { border-top-color: #e58139; } #p1 .col.c2b { border-top-color: #b85f1d; } #p1 .col.c3b { border-top-color: #2c3e50; }
-  #p1 .h { font-size: 22px; font-weight: 700; }
-  #p1 .q { font-size: 14px; color: #7f8c8d; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px; }
-  #p1 .strong { font-size: 16px; margin-top: 6px; }
-  #p1 .strong b { color: #b85f1d; }
-  #p1 .msg { margin-top: 14px; background: #2c3e50; color: #fff; border-radius: 10px; padding: 10px 16px; font-size: 19px; }
-  #p1 .msg b { color: #f5b17f; }
+  #part1-eda { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.2em; }
+  #part1-eda .lead { font-size: 20px; margin-bottom: 12px; }
+  #part1-eda .bar { display: grid; grid-template-columns: 19fr 4fr 12fr; gap: 3px; height: 30px; margin-bottom: 4px; }
+  #part1-eda .bar div { border-radius: 4px; color: #fff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+  #part1-eda .c1 { background: #e58139; } #part1-eda .c2 { background: #b85f1d; } #part1-eda .c3 { background: #2c3e50; }
+  #part1-eda .scale { display: flex; justify-content: space-between; font-size: 14px; color: #7f8c8d; margin-bottom: 14px; }
+  #part1-eda .cols { display: grid; grid-template-columns: 19fr 9fr 12fr; gap: 12px; }
+  #part1-eda .col { border: 2px solid #c5cbd3; border-top-width: 8px; border-radius: 10px; background: #fafafa; padding: 8px 12px; }
+  #part1-eda .col.c1b { border-top-color: #e58139; } #part1-eda .col.c2b { border-top-color: #b85f1d; } #part1-eda .col.c3b { border-top-color: #2c3e50; }
+  #part1-eda .h { font-size: 22px; font-weight: 700; }
+  #part1-eda .q { font-size: 14px; color: #7f8c8d; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px; }
+  #part1-eda .strong { font-size: 16px; margin-top: 6px; }
+  #part1-eda .strong b { color: #b85f1d; }
+  #part1-eda .msg { margin-top: 14px; background: #2c3e50; color: #fff; border-radius: 10px; padding: 10px 16px; font-size: 19px; }
+  #part1-eda .msg b { color: #f5b17f; }
 </style>
 
-<div id="p1">
+<div id="part1-eda">
   <div class="lead">Part 1 is worth <b>35 points</b>, as much as Part 2. Here's where they come from and what a strong answer looks like.</div>
   <div class="bar"><div class="c1">Compute &middot; 19</div><div class="c2">Judge &middot; 4</div><div class="c3">Explain &middot; 12</div></div>
   <div class="scale"><span>0</span><span>35 points</span></div>
@@ -1037,7 +1038,7 @@ Take notes during the discussion, or ask a student volunteer to capture them.
     <div class="col c2b">
       <div class="q">Q14&ndash;15 &middot; 4 pts</div>
       <div class="h">Judge it</div>
-      <div class="strong">Call one feature <b>signal</b> and one <b>noise</b>, and say why.</div>
+      <div class="strong">Say why spotting noisy features matters before you model, then call one feature <b>signal</b> and one <b>noise</b>, and say why.</div>
     </div>
     <div class="col c3b">
       <div class="q">Q16&ndash;17 &middot; 12 pts</div>
@@ -1052,8 +1053,8 @@ Take notes during the discussion, or ask a student volunteer to capture them.
 ::: notes
 **Timing: ~3 minutes.** Students tend to rush Part 1 to get to modeling. Push back on that: it's worth the same 35 points as Part 2.
 
-- **Compute (19 points):** straightforward pandas work from Modules 3 to 5: churn rates by group, means for churned vs. stayed customers, a missing-values check. A strong notebook shows the code for every number under a clear section header; up to 10 points can be lost for a messy notebook that doesn't run top to bottom.
-- **Judge (4 points):** the signal vs. noise call. The question about the hashed ID column is a hint about how to investigate noise.
+- **Compute (19 points):** straightforward pandas work from Modules 3 to 5: churn rates by group, means for churned vs. stayed customers, a missing-values check. A strong notebook shows the code for every number under a clear section header; up to 10 points can be lost for a messy notebook that doesn't run top to bottom. Q6, on the hashed ID column, is the Compute question that shows them how to investigate noise.
+- **Judge (4 points):** Q14 (multiple choice) asks why identifying noisy features matters before modeling; Q15 asks them to call one feature signal and one noise, and say why.
 - **Explain (12 points):** two essays, which we'll look at in a few slides.
 - Land the last line: what they learn here decides what they drop in Part 3, and gives them something to check against permutation importance in Part 2.
 :::
@@ -1062,27 +1063,27 @@ Take notes during the discussion, or ask a student volunteer to capture them.
 
 ```{=html}
 <style>
-  #p2 { font-size: 19px; line-height: 1.3; color: #2c3e50; margin-top: 0.1em; }
-  #p2 .lead { font-size: 20px; margin-bottom: 12px; }
-  #p2 .pipe { display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px; position: relative; }
-  #p2 .st { position: relative; border: 2px solid #2c3e50; border-radius: 8px; background: #fff; padding: 6px 5px; min-height: 150px; box-sizing: border-box; }
-  #p2 .st:not(:last-child)::after { content: '\25B6'; position: absolute; right: -15px; top: 50%; transform: translateY(-50%);
+  #part2-workflow { font-size: 19px; line-height: 1.3; color: #2c3e50; margin-top: 0.1em; }
+  #part2-workflow .lead { font-size: 20px; margin-bottom: 12px; }
+  #part2-workflow .pipe { display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px; position: relative; }
+  #part2-workflow .st { position: relative; border: 2px solid #2c3e50; border-radius: 8px; background: #fff; padding: 6px 5px; min-height: 150px; box-sizing: border-box; }
+  #part2-workflow .st:not(:last-child)::after { content: '\25B6'; position: absolute; right: -15px; top: 50%; transform: translateY(-50%);
                                     font-size: 12px; color: #2c3e50; }
-  #p2 .st .n { font-size: 13px; font-weight: 700; color: #7f8c8d; }
-  #p2 .st .t { font-size: 16px; font-weight: 700; line-height: 1.15; margin: 2px 0 5px; }
-  #p2 .st code { display: block; font-size: 11px; letter-spacing: -0.3px; line-height: 1.35; color: #2c3e50; background: #eef1f4; border-radius: 4px; padding: 2px 3px; margin-top: 3px; white-space: nowrap; }
-  #p2 .st .m { font-size: 13px; line-height: 1.2; margin-top: 3px; padding: 2px 5px; border-radius: 4px; background: #e8f4fc; }
-  #p2 .st.test { border-color: #e58139; }
-  #p2 .zones { display: grid; grid-template-columns: 5fr 2fr; gap: 16px; margin-top: 8px; }
-  #p2 .zone { border-radius: 6px; color: #fff; font-size: 15px; font-weight: 700; text-align: center; padding: 4px 0; }
-  #p2 .zone.tr { background: #399de5; } #p2 .zone.te { background: #e58139; }
-  #p2 .why { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
-  #p2 .w { border: 2px solid #43464B; border-left: 10px solid #2c3e50; border-radius: 10px; background: #fafafa; padding: 8px 14px; font-size: 17px; }
-  #p2 .w.peek { border-left-color: #e58139; }
-  #p2 .w .h { font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+  #part2-workflow .st .n { font-size: 13px; font-weight: 700; color: #7f8c8d; }
+  #part2-workflow .st .t { font-size: 16px; font-weight: 700; line-height: 1.15; margin: 2px 0 5px; }
+  #part2-workflow .st code { display: block; font-size: 11px; letter-spacing: -0.3px; line-height: 1.35; color: #2c3e50; background: #eef1f4; border-radius: 4px; padding: 2px 3px; margin-top: 3px; white-space: nowrap; }
+  #part2-workflow .st .m { font-size: 13px; line-height: 1.2; margin-top: 3px; padding: 2px 5px; border-radius: 4px; background: #e8f4fc; }
+  #part2-workflow .st.test { border-color: #e58139; }
+  #part2-workflow .zones { display: grid; grid-template-columns: 5fr 2fr; gap: 16px; margin-top: 8px; }
+  #part2-workflow .zone { border-radius: 6px; color: #fff; font-size: 15px; font-weight: 700; text-align: center; padding: 4px 0; }
+  #part2-workflow .zone.tr { background: #399de5; } #part2-workflow .zone.te { background: #e58139; }
+  #part2-workflow .why { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  #part2-workflow .w { border: 2px solid #43464B; border-left: 10px solid #2c3e50; border-radius: 10px; background: #fafafa; padding: 8px 14px; font-size: 17px; }
+  #part2-workflow .w.peek { border-left-color: #e58139; }
+  #part2-workflow .w .h { font-size: 20px; font-weight: 700; margin-bottom: 2px; }
 </style>
 
-<div id="p2">
+<div id="part2-workflow">
   <div class="lead">Worth <b>35 points</b>. Use <b>every column</b> and follow these steps exactly, in this order.</div>
   <div class="pipe">
     <div class="st"><div class="n">1</div><div class="t">Split</div><code>train_test_split</code><code>test_size=0.30</code><code>stratify=y</code><code>random_state=42</code></div>
@@ -1114,31 +1115,31 @@ Take notes during the discussion, or ask a student volunteer to capture them.
 
 ```{=html}
 <style>
-  #p3 { font-size: 19px; line-height: 1.3; color: #2c3e50; margin-top: 0.1em; }
-  #p3 .lead { font-size: 20px; margin-bottom: 12px; }
-  #p3 .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; }
-  #p3 .h { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; margin-bottom: 6px; }
-  #p3 .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  #p3 .box { border: 2px solid #c5cbd3; border-top-width: 8px; border-radius: 8px; padding: 6px 10px; font-size: 16px; background: #fff; }
-  #p3 .box.p2 { border-top-color: #399de5; } #p3 .box.p3 { border-top-color: #e58139; background: #fdf0e6; }
-  #p3 .box .t { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
-  #p3 .box div.r { padding: 3px 0; border-bottom: 1px solid #e4e7eb; }
-  #p3 .box div.r:last-child { border-bottom: none; }
-  #p3 .goal { margin-top: 10px; border-left: 8px solid #2c3e50; background: #eef1f4; border-radius: 6px; padding: 6px 12px; font-size: 16px; }
-  #p3 .rank { border: 2px solid #43464B; border-radius: 10px; padding: 8px 12px; background: #fafafa; }
-  #p3 .row { display: grid; grid-template-columns: 22px 1fr 44px 60px; align-items: center; gap: 8px; font-size: 15px; height: 25px; }
-  #p3 .row .bar { height: 14px; border-radius: 3px; background: #399de5; }
-  #p3 .row.left .bar { background: #e58139; }
-  #p3 .row .who { font-size: 13px; font-weight: 700; color: #7f8c8d; }
-  #p3 .row.left .who { color: #b85f1d; }
-  #p3 .cut { border-top: 2px dashed #2c3e50; margin: 5px 0; position: relative; }
-  #p3 .cut span { position: absolute; right: 0; top: -11px; background: #fafafa; font-size: 12px; padding: 0 4px; color: #2c3e50; }
-  #p3 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; font-size: 15px; }
-  #p3 .two div { border-radius: 6px; padding: 5px 9px; background: #fff; border: 2px solid #c5cbd3; }
-  #p3 .two .auc { border-color: #e58139; }
+  #part3-guardrails { font-size: 19px; line-height: 1.3; color: #2c3e50; margin-top: 0.1em; }
+  #part3-guardrails .lead { font-size: 20px; margin-bottom: 12px; }
+  #part3-guardrails .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; }
+  #part3-guardrails .h { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; margin-bottom: 6px; }
+  #part3-guardrails .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #part3-guardrails .box { border: 2px solid #c5cbd3; border-top-width: 8px; border-radius: 8px; padding: 6px 10px; font-size: 16px; background: #fff; }
+  #part3-guardrails .box.p2 { border-top-color: #399de5; } #part3-guardrails .box.p3 { border-top-color: #e58139; background: #fdf0e6; }
+  #part3-guardrails .box .t { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  #part3-guardrails .box div.r { padding: 3px 0; border-bottom: 1px solid #e4e7eb; }
+  #part3-guardrails .box div.r:last-child { border-bottom: none; }
+  #part3-guardrails .goal { margin-top: 10px; border-left: 8px solid #2c3e50; background: #eef1f4; border-radius: 6px; padding: 6px 12px; font-size: 16px; }
+  #part3-guardrails .rank { border: 2px solid #43464B; border-radius: 10px; padding: 8px 12px; background: #fafafa; }
+  #part3-guardrails .row { display: grid; grid-template-columns: 22px 1fr 44px 60px; align-items: center; gap: 8px; font-size: 15px; height: 25px; }
+  #part3-guardrails .row .bar { height: 14px; border-radius: 3px; background: #399de5; }
+  #part3-guardrails .row.left .bar { background: #e58139; }
+  #part3-guardrails .row .who { font-size: 13px; font-weight: 700; color: #7f8c8d; }
+  #part3-guardrails .row.left .who { color: #b85f1d; }
+  #part3-guardrails .cut { border-top: 2px dashed #2c3e50; margin: 5px 0; position: relative; }
+  #part3-guardrails .cut span { position: absolute; right: 0; top: -11px; background: #fafafa; font-size: 12px; padding: 0 4px; color: #2c3e50; }
+  #part3-guardrails .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; font-size: 15px; }
+  #part3-guardrails .two div { border-radius: 6px; padding: 5px 9px; background: #fff; border: 2px solid #c5cbd3; }
+  #part3-guardrails .two .auc { border-color: #e58139; }
 </style>
 
-<div id="p3">
+<div id="part3-guardrails">
   <div class="lead">Part 3 is worth <b>30 points</b>: a Kaggle-style competition where only results count.</div>
   <div class="cols">
     <div>
@@ -1205,6 +1206,8 @@ def part3_score(auc):
     """Write-up formula: 25 at the class average, 30 at the best, floor of 15 for a valid file."""
     return np.clip(25 + 5 * (auc - AUC_AVG) / (AUC_BEST - AUC_AVG), 15, 30)
 
+FLOOR_AUC = AUC_AVG - 2 * (AUC_BEST - AUC_AVG)         # where 25 + 5 * z hits the floor of 15 (z = -2)
+
 X_MIN, X_MAX = 0.74, 0.85
 auc_grid = np.linspace(X_MIN, X_MAX, 500)
 slider_aucs = np.round(np.arange(X_MIN, X_MAX + 1e-9, 0.001), 3)
@@ -1264,7 +1267,7 @@ for trace in fig.data[n_fixed + 3 * start:n_fixed + 3 * start + 3]:
     trace.visible = True
 
 fig.add_annotation(x=X_MIN + 0.001, y=15.4, xref='x', yref='y', showarrow=False, xanchor='left', yanchor='bottom',
-                   text='<b>Floor: 15</b> for any valid predictions file', font=dict(size=12, color=DARK))
+                   text=f'<b>Floor: 15</b> for any valid predictions file (AUC below about {FLOOR_AUC:.3f})', font=dict(size=12, color=DARK))
 n_below = int((LAST_TERM_AUCS < X_MIN).sum())
 fig.add_annotation(x=X_MIN, y=1.25, xref='x2', yref='y2', showarrow=False, xanchor='left',
                    text=f'◀ {n_below} more', font=dict(size=11, color=DARK))
@@ -1283,7 +1286,7 @@ fig.update_layout(
 fig.show(config=PLOTLY_CONFIG)
 ```
 
-**Your move:** score your Part 2 model with ROC AUC (cross-validation on the training set) and drag the slider to that number. That's your score to beat.<br>**No `predictions.csv` = 0 points.** Any valid predictions file earns at least 15.
+**Your move:** re-score your Part 2 model's test-set predictions with ROC AUC: that's your Part 2 benchmark, so drag the slider to it. Compare Part 3 models against it with cross-validation on the training set, never by re-checking the test set.<br>**No `predictions.csv` = 0 points.** Any valid predictions file earns at least 15.
 
 ::: {.notes}
 **Timing: ~4 minutes.**
@@ -1296,37 +1299,37 @@ fig.show(config=PLOTLY_CONFIG)
 
 **Why the class average sits left of the cluster:** a handful of weak models pull the average down, so most of last term scored above 25. That doesn't make the curve easy. It means you're competing inside a tight cluster.
 
-**The floor:** drag left past about 0.76 and the curve flattens at 15. Any valid predictions file earns at least 15. No file, or the wrong file type, earns 0. That's the bridge to the "don't lose easy points" slide.
+**The floor:** drag left past about 0.757 (two class-average-to-best gaps below the average) and the curve flattens at 15. Any valid predictions file earns at least 15. No file, or the wrong file type, earns 0. That's the bridge to the "don't lose easy points" slide.
 
-**The call to action:** "Tonight, score your Part 2 model with ROC AUC using cross-validation on the training set (`cross_val_score(..., scoring='roc_auc')`). Drag the slider to that number: that's your score to beat." Their CV AUC is only an estimate; the curve is scored on the hidden test set against this term's class, so trust the CV score, not one lucky split.
+**The call to action:** "Tonight, re-score your Part 2 model's test-set predictions with ROC AUC (`roc_auc_score` on the `.predict_proba` column for churn). That's your Part 2 benchmark: drag the slider to it." From there, compare every Part 3 candidate against the benchmark with cross-validation on the training set (`cross_val_score(..., scoring='roc_auc')`), never by re-checking the test set; choosing a model by its test score is test-set peeking. The curve itself is scored on the hidden test set against this term's class, so trust the CV score, not one lucky split.
 :::
 
 ## Essays: What Earns Points
 
 ```{=html}
 <style>
-  #es { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.2em; }
-  #es .top { display: grid; grid-template-columns: 1fr 300px; gap: 18px; align-items: center; margin-bottom: 14px; }
-  #es .crit { display: flex; gap: 8px; flex-wrap: wrap; }
-  #es .k { font-size: 17px; font-weight: 700; padding: 4px 12px; border-radius: 999px; color: #fff; }
-  #es .k.num { background: #e58139; } #es .k.ceo { background: #399de5; } #es .k.act { background: #2c3e50; }
-  #es .wt { border: 2px solid #43464B; border-radius: 10px; background: #fafafa; padding: 6px 12px; }
-  #es .wt .big { font-size: 34px; font-weight: 700; color: #e58139; line-height: 1; }
-  #es .wt .big span { font-size: 17px; color: #2c3e50; font-weight: 400; }
-  #es .wt .sub { font-size: 14px; color: #7f8c8d; margin-top: 4px; }
-  #es .pair { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; }
-  #es .ex { border: 2px solid #c5cbd3; border-left-width: 10px; border-radius: 10px; padding: 10px 16px; background: #fff; }
-  #es .ex.weak { border-left-color: #c5cbd3; }
-  #es .ex.strong { border-left-color: #399de5; }
-  #es .lb { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; margin-bottom: 6px; }
-  #es .ex p { margin: 0; font-size: 20px; font-style: italic; }
-  #es .miss { margin-top: 10px; font-size: 15px; color: #7f8c8d; }
-  #es .hl { padding: 1px 3px; border-radius: 3px; }
-  #es .hl.num { background: #fde3cf; } #es .hl.ceo { background: #d6ebfa; } #es .hl.act { background: #d5dbe1; }
-  #es .src { margin-top: 10px; font-size: 14px; color: #7f8c8d; }
+  #essay-points { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.2em; }
+  #essay-points .top { display: grid; grid-template-columns: 1fr 300px; gap: 18px; align-items: center; margin-bottom: 14px; }
+  #essay-points .crit { display: flex; gap: 8px; flex-wrap: wrap; }
+  #essay-points .k { font-size: 17px; font-weight: 700; padding: 4px 12px; border-radius: 999px; color: #fff; }
+  #essay-points .k.num { background: #e58139; } #essay-points .k.ceo { background: #399de5; } #essay-points .k.act { background: #2c3e50; }
+  #essay-points .wt { border: 2px solid #43464B; border-radius: 10px; background: #fafafa; padding: 6px 12px; }
+  #essay-points .wt .big { font-size: 34px; font-weight: 700; color: #e58139; line-height: 1; }
+  #essay-points .wt .big span { font-size: 17px; color: #2c3e50; font-weight: 400; }
+  #essay-points .wt .sub { font-size: 14px; color: #7f8c8d; margin-top: 4px; }
+  #essay-points .pair { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; }
+  #essay-points .ex { border: 2px solid #c5cbd3; border-left-width: 10px; border-radius: 10px; padding: 10px 16px; background: #fff; }
+  #essay-points .ex.weak { border-left-color: #c5cbd3; }
+  #essay-points .ex.strong { border-left-color: #399de5; }
+  #essay-points .lb { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; margin-bottom: 6px; }
+  #essay-points .ex p { margin: 0; font-size: 20px; font-style: italic; }
+  #essay-points .miss { margin-top: 10px; font-size: 15px; color: #7f8c8d; }
+  #essay-points .hl { padding: 1px 3px; border-radius: 3px; }
+  #essay-points .hl.num { background: #fde3cf; } #essay-points .hl.ceo { background: #d6ebfa; } #essay-points .hl.act { background: #d5dbe1; }
+  #essay-points .src { margin-top: 10px; font-size: 14px; color: #7f8c8d; }
 </style>
 
-<div id="es">
+<div id="essay-points">
   <div class="top">
     <div>
       <div style="font-size:17px;color:#7f8c8d;margin-bottom:6px;">Graders look for three things in every essay:</div>
@@ -1364,14 +1367,14 @@ fig.show(config=PLOTLY_CONFIG)
 
 ```{=html}
 <style>
-  #sub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 17px; line-height: 1.25; color: #2c3e50; margin-bottom: 8px; }
-  #sub div { border: 2px solid #c5cbd3; border-top: 6px solid #399de5; border-radius: 8px; padding: 5px 10px; background: #fff; }
-  #sub div.warn { border-top-color: #e58139; background: #fdf0e6; }
-  #sub code { font-size: 15px; }
+  #submit-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 17px; line-height: 1.25; color: #2c3e50; margin-bottom: 8px; }
+  #submit-steps div { border: 2px solid #c5cbd3; border-top: 6px solid #399de5; border-radius: 8px; padding: 5px 10px; background: #fff; }
+  #submit-steps div.warn { border-top-color: #e58139; background: #fdf0e6; }
+  #submit-steps code { font-size: 15px; }
   .reveal .sub-code pre { margin: 0; width: 100%; }
   .reveal .sub-code pre code { font-size: 13px; line-height: 1.2; max-height: none; }
 </style>
-<div id="sub">
+<div id="submit-steps">
   <div><b>One Canvas quiz:</b> the <b>Final Project Quiz</b> takes your answers to all three parts.</div>
   <div><b>Two uploads:</b> <code>lastname_firstname_final_project.ipynb</code> and <code>predictions.csv</code></div>
   <div class="warn"><b>Finish the notebook before opening the quiz.</b> The quiz is a form for answers you already have.</div>
@@ -1428,25 +1431,25 @@ print("Success! predictions.csv is ready to upload.")
 
 ```{=html}
 <style>
-  #pit { font-size: 17px; line-height: 1.25; color: #2c3e50; margin-top: 0.1em; }
-  #pit .top { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: center; margin-bottom: 12px; }
-  #pit .stat .big { font-size: 46px; font-weight: 700; color: #e58139; line-height: 1; }
-  #pit .stat .sub { font-size: 16px; margin-top: 4px; }
-  #pit .dots { display: grid; grid-template-columns: repeat(25, 14px); gap: 4px; }
-  #pit .dots span { width: 14px; height: 14px; border-radius: 50%; background: #c5cbd3; }
-  #pit .dots span.bad { background: #e58139; }
-  #pit .dlab { font-size: 13px; color: #7f8c8d; margin-top: 4px; }
-  #pit .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  #pit .c { border: 2px solid #c5cbd3; border-left: 10px solid #e58139; border-radius: 10px; padding: 7px 12px; background: #fff; }
-  #pit .c .h { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
-  #pit .c code { font-size: 14px; }
-  #pit .x { color: #b03a2e; font-weight: 700; } #pit .ok { color: #1f6fa8; font-weight: 700; }
+  #easy-points { font-size: 17px; line-height: 1.25; color: #2c3e50; margin-top: 0.1em; }
+  #easy-points .top { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: center; margin-bottom: 12px; }
+  #easy-points .stat .big { font-size: 46px; font-weight: 700; color: #e58139; line-height: 1; }
+  #easy-points .stat .sub { font-size: 16px; margin-top: 4px; }
+  #easy-points .dots { display: grid; grid-template-columns: repeat(25, 14px); gap: 4px; }
+  #easy-points .dots span { width: 14px; height: 14px; border-radius: 50%; background: #c5cbd3; }
+  #easy-points .dots span.bad { background: #e58139; }
+  #easy-points .dlab { font-size: 13px; color: #7f8c8d; margin-top: 4px; }
+  #easy-points .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  #easy-points .c { border: 2px solid #c5cbd3; border-left: 10px solid #e58139; border-radius: 10px; padding: 7px 12px; background: #fff; }
+  #easy-points .c .h { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+  #easy-points .c code { font-size: 14px; }
+  #easy-points .x { color: #b03a2e; font-weight: 700; } #easy-points .ok { color: #1f6fa8; font-weight: 700; }
 </style>
 
-<div id="pit">
+<div id="easy-points">
   <div class="top">
     <div class="stat"><div class="big">12%</div><div class="sub">Last term, about 12% (12 of 97) had a <b>predictions-file problem</b>: no file, or the wrong file type (<code>.ipynb</code>, <code>.numbers</code>, <code>.gsheet</code>, <code>.pdf</code>).</div></div>
-    <div><div class="dots" id="pit-dots"></div><div class="dlab">One dot per student. No valid <code>predictions.csv</code> means 0 of 30 for Part 3.</div></div>
+    <div><div class="dots" id="easy-points-dots"></div><div class="dlab">One dot per student. No valid <code>predictions.csv</code> means 0 of 30 for Part 3.</div></div>
   </div>
   <div class="grid">
     <div class="c"><div class="h">1. Submit a real <code>predictions.csv</code></div>
@@ -1465,7 +1468,7 @@ print("Success! predictions.csv is ready to upload.")
 </div>
 <script>
   (function () {
-    var box = document.getElementById('pit-dots');
+    var box = document.getElementById('easy-points-dots');
     for (var i = 0; i < 97; i++) {
       var s = document.createElement('span');
       if (i < 12) s.className = 'bad';
