@@ -46,6 +46,29 @@ execute:
 **First cut if behind:** the neural nets/GenAI slide.
 :::
 
+```{python}
+#| include: false
+import numpy as np
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+# Shared settings for the interactive (Plotly) slides
+ORANGE, BLUE = '#e58139', '#399de5'   # same color pair as weeks 11-13
+GRAY, DARK = '#b0b0b0', '#43464B'
+PLOTLY_CONFIG = {'displayModeBar': False}
+
+def slider_steps(n_fixed, n_steps, traces_per_step, labels, titles):
+    """Build slider steps that show the fixed traces plus one group of traces per step."""
+    steps = []
+    for i in range(n_steps):
+        visible = [True] * n_fixed + [False] * (n_steps * traces_per_step)
+        for k in range(traces_per_step):
+            visible[n_fixed + i * traces_per_step + k] = True
+        steps.append(dict(method='update', label=labels[i],
+                          args=[{'visible': visible}, {'title.text': titles[i]}]))
+    return steps
+```
+
 
 # Wrap-up {background="#43464B"}
 
@@ -201,15 +224,198 @@ Start on the arc: the first line of code they ever ran, and the cross-validated 
 
 ## The ML Landscape: Where Your Skills Fit
 
-*Coming soon: a static map of where the algorithms you learned sit in the wider ML landscape.*
+::: {.landscape}
+<div></div>
+<div class="col-head">Supervised: predict a target</div>
+<div class="col-head">Unsupervised: find structure</div>
 
-## Boosting: A Tool for Part 3
+<div class="row-label">You built these<br>(Weeks 9–13)</div>
+<div class="zone">
+<span class="chip">Linear regression <small>Wk 9</small></span>
+<span class="chip">Logistic regression <small>Wk 10</small></span>
+<span class="chip">Decision trees <small>Wk 11</small></span>
+<span class="chip">Random forests <small>Wk 11</small></span>
+</div>
+<div class="zone">
+<span class="chip">K-Means <small>Wk 13</small></span>
+<span class="chip">PCA <small>Wk 13</small></span>
+</div>
 
-*Coming soon: a slider over the number of trees, showing boosting fix the remaining residuals one tree at a time.*
+<div class="row-label">Next steps<br>(Chapter 33)</div>
+<div class="zone next">
+<span class="chip boost">Gradient boosting <small>XGBoost, LightGBM</small></span>
+<p>Tabular business data, where it's often the top performer. <b>Next slide.</b></p>
+</div>
+<div class="zone next">
+<span class="chip deep">Deep learning <small>neural nets → GenAI</small></span>
+<p>Images, text, audio. Needs huge data and compute. Mostly supervised, but it learns structure too.</p>
+</div>
 
-## Neural Nets and Generative AI
+<div></div>
+<div class="shared">Same workflow for all of them: train/test split · pipelines · cross-validation · tuning · honest evaluation</div>
+:::
 
-*Coming soon: one brief slide on neural networks and GenAI that points to Chapter 33.*
+::: {.notes}
+**Timing: ~2 minutes.**
+
+- **Top row:** "You've trained, evaluated and interpreted every one of these yourself." Supervised on the left, unsupervised on the right: the split from Week 13.
+- **Bottom row:** the two big families from Chapter 33. Gradient boosting is the natural next step after random forests, and it's what I'd try first in Part 3 (next slide). Deep learning leads on unstructured data (images, text, audio) and runs underneath generative AI.
+- **The bottom bar is the real point:** the split, pipeline, cross-validation, tuning and evaluation habits stay the same when the algorithm changes. That's the part of this course that carries over.
+- For tabular business data, the top row plus gradient boosting covers most real problems (Chapter 33's 80/20 rule).
+:::
+
+## Boosting: A Tool for Part 3 {.smaller}
+
+Each new tree fixes **what the ensemble still gets wrong**. **In Part 3**, try `GradientBoostingClassifier` (or XGBoost, Chapter 33) against your Part 2 benchmark.
+
+```{python}
+#| fig-align: center
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+
+# Same synthetic data as the Chapter 33 boosting example
+np.random.seed(42)
+x = np.linspace(0, 10, 50)
+y = 2 * x + 5 + np.random.normal(0, 2, 50)
+X = x.reshape(-1, 1)
+x_grid = np.linspace(0, 10, 400)
+X_grid = x_grid.reshape(-1, 1)
+
+MAX_TREES = 50
+# Fit one extra tree so the bottom panel can show "the next tree" even at 50
+gbm = GradientBoostingRegressor(n_estimators=MAX_TREES + 1, learning_rate=0.1, max_depth=1,
+                                random_state=42).fit(X, y)
+start = np.full_like(y, y.mean())                       # 0 trees = predict the mean
+fit_points = [start] + list(gbm.staged_predict(X))[:MAX_TREES]
+fit_grid = [np.full_like(x_grid, y.mean())] + list(gbm.staged_predict(X_grid))[:MAX_TREES]
+rmse = [np.sqrt(np.mean((y - p) ** 2)) for p in fit_points]
+next_tree = [gbm.estimators_[m, 0].predict(X_grid) for m in range(MAX_TREES + 1)]
+
+# Random forest contrast: deep trees on bootstrap samples, built independently, then averaged
+rf = RandomForestRegressor(n_estimators=MAX_TREES, min_samples_leaf=3, random_state=42).fit(X, y)
+rf_trees = [t.predict(X_grid) for t in rf.estimators_[:5]]
+rf_avg = rf.predict(X_grid)
+
+resid_lim = np.abs(y - y.mean()).max() * 1.1
+fig = make_subplots(rows=2, cols=2, column_widths=[0.7, 0.3], horizontal_spacing=0.08,
+                    vertical_spacing=0.17, row_heights=[0.55, 0.45],
+                    specs=[[{}, {}], [{}, {}]],
+                    subplot_titles=['Data and the boosted ensemble\'s fit',
+                                    'Contrast: random forest',
+                                    'Residuals left over (the next tree fits these)',
+                                    'Training error (RMSE)'])
+
+# Fixed traces: data, RF inset (5 trees + average), RMSE curve
+fig.add_trace(go.Scatter(x=x, y=y, mode='markers', marker=dict(color=DARK, size=7, opacity=0.75),
+                         hoverinfo='skip', showlegend=False), row=1, col=1)
+fig.add_trace(go.Scatter(x=x, y=y, mode='markers', marker=dict(color=DARK, size=4, opacity=0.4),
+                         hoverinfo='skip', showlegend=False), row=1, col=2)
+for t in rf_trees:
+    fig.add_trace(go.Scatter(x=x_grid, y=t, mode='lines', line=dict(color=BLUE, width=1, shape='hv'),
+                             opacity=0.3, hoverinfo='skip', showlegend=False), row=1, col=2)
+fig.add_trace(go.Scatter(x=x_grid, y=rf_avg, mode='lines', line=dict(color=BLUE, width=3),
+                         hoverinfo='skip', showlegend=False), row=1, col=2)
+fig.add_trace(go.Scatter(x=list(range(MAX_TREES + 1)), y=rmse, mode='lines',
+                         line=dict(color=GRAY, width=2), hoverinfo='skip', showlegend=False), row=2, col=2)
+n_fixed = len(fig.data)
+
+# One group of 4 traces per slider step: fit, residual stems, next tree, RMSE marker
+for m in range(MAX_TREES + 1):
+    resid = y - fit_points[m]
+    stems_x = np.column_stack([x, x, np.full_like(x, np.nan)]).ravel()
+    stems_y = np.column_stack([np.zeros_like(resid), resid, np.full_like(x, np.nan)]).ravel()
+    fig.add_trace(go.Scatter(x=x_grid, y=fit_grid[m], mode='lines', line=dict(color=ORANGE, width=3.5),
+                             hoverinfo='skip', showlegend=False, visible=False), row=1, col=1)
+    fig.add_trace(go.Scatter(x=stems_x, y=stems_y, mode='lines+markers', line=dict(color=GRAY, width=1.5),
+                             marker=dict(color=DARK, size=np.tile([0, 6, 0], len(x))), hoverinfo='skip', showlegend=False,
+                             visible=False), row=2, col=1)
+    fig.add_trace(go.Scatter(x=x_grid, y=next_tree[m], mode='lines',
+                             line=dict(color=ORANGE, width=2.5, dash='dash'),
+                             hoverinfo='skip', showlegend=False, visible=False), row=2, col=1)
+    fig.add_trace(go.Scatter(x=[m], y=[rmse[m]], mode='markers',
+                             marker=dict(size=13, color=ORANGE, line=dict(color='#333', width=1.5)),
+                             hoverinfo='skip', showlegend=False, visible=False), row=2, col=2)
+
+titles = [('<b>0 trees</b>: predict the mean for everyone' if m == 0 else
+           f'<b>{m} tree{"s" if m > 1 else ""}</b>: each one a small step toward what is left')
+          + f'  |  RMSE <b>{rmse[m]:.2f}</b>' for m in range(MAX_TREES + 1)]
+steps = slider_steps(n_fixed, MAX_TREES + 1, 4, [str(m) if m % 5 == 0 else '' for m in range(MAX_TREES + 1)],
+                     titles)
+for trace in fig.data[n_fixed:n_fixed + 4]:
+    trace.visible = True
+
+y_pad = (y.max() - y.min()) * 0.08
+fig.update_layout(
+    title=dict(text=titles[0], x=0.5, font=dict(size=16)),
+    sliders=[dict(active=0, steps=steps, currentvalue=dict(visible=False), pad=dict(t=35))],
+    xaxis=dict(title=None, range=[-0.2, 10.2]),
+    yaxis=dict(title='y', range=[y.min() - y_pad, y.max() + y_pad]),
+    xaxis2=dict(showticklabels=False, range=[-0.2, 10.2]),
+    yaxis2=dict(showticklabels=False, range=[y.min() - y_pad, y.max() + y_pad]),
+    xaxis3=dict(title='x', range=[-0.2, 10.2]),
+    yaxis3=dict(title='Residual', range=[-resid_lim, resid_lim], zeroline=True, zerolinecolor=GRAY),
+    xaxis4=dict(title='Trees', range=[-1, MAX_TREES + 1]),
+    yaxis4=dict(range=[0, max(rmse) * 1.1]),
+    height=500, margin=dict(l=60, r=20, t=70, b=0), template='plotly_white',
+)
+fig.add_annotation(text='5 of 50 deep trees (thin), built <i>independently</i>;<br>the forest <b>averages</b> them (thick)',
+                   xref='x2 domain', yref='y2 domain', x=0.5, y=-0.04, yanchor='top', showarrow=False,
+                   font=dict(size=11, color=BLUE))
+fig.show(config=PLOTLY_CONFIG)
+```
+
+::: {.notes}
+**Timing: ~5 minutes.**
+
+**Start at 0 trees.** "Boosting starts dumb on purpose: it predicts the average for everyone. The flat orange line. The bottom panel shows what's left over, the residuals, and the dashed line is the first tree: a single split, fit to those residuals, not to y."
+
+**Drag to 1, then 2, 3.** Each tree is a stump (one split), and we only add 10% of what it says (`learning_rate=0.1`). Watch the orange line take a small step and the residuals shrink a little. The dashed line in the bottom panel is always the *next* tree, aimed at whatever the ensemble still gets wrong.
+
+**Drag slowly to 50.** The staircase climbs toward the trend, the residuals flatten around zero, and the RMSE dot slides down the curve. "Fifty weak trees, each one fixing the last one's mistakes."
+
+**Point at the random forest inset.** "Contrast this with the random forest from Week 11. Those trees are deep and built *independently*, each on its own bootstrap sample. No tree knows about any other. The forest just averages them. Boosting trees are shallow and built *in sequence*: tree 12 exists only to fix trees 1–11."
+
+**The caution:** keep adding trees and boosting will start chasing the noise. The training RMSE keeps falling, but test error eventually rises. That's why `n_estimators` and `learning_rate` get tuned together with cross-validation, exactly the GridSearchCV workflow from Week 12.
+
+**Bridge to Part 3:** "Part 3 is open-ended. Gradient boosting is the first thing I'd try against your Part 2 benchmark. Chapter 33 has the XGBoost code."
+:::
+
+## Neural Nets and Generative AI {.smaller}
+
+:::: {.flow}
+::: {.card}
+[You already know this]{.card-title}
+
+**Logistic regression:** weight each feature, add them up, squash through a sigmoid.
+:::
+
+[→]{.arrow}
+
+::: {.card}
+[Neural network]{.card-title}
+
+The **same unit, many times over**, stacked in layers. Many layers = *deep* learning.
+:::
+
+[→]{.arrow}
+
+::: {.card}
+[Generative AI]{.card-title}
+
+Huge pre-trained networks (ChatGPT, Gemini, Claude). You **use** them through APIs, prompts and fine-tuning, not train them from scratch.
+:::
+::::
+
+**When they win:** images, text, audio and very large datasets. **For tabular business data** (like the final project), the methods you know plus gradient boosting usually win.
+
+**Read more:** Chapter 33, *Neural Networks and Deep Learning* through *Foundation Models*.
+
+::: {.notes}
+**Timing: ~2 minutes. FIRST CUT if behind:** skip this slide and just say "Chapter 33 covers neural nets and generative AI, and it's worth the read."
+
+- Demystify: "A neural network is logistic regression repeated in layers. GenAI models are very large, very well-trained neural networks with clever architectures. They're not magic."
+- The shift Chapter 33 describes: the question used to be "can I train a good model?" and is now "can I use these pre-trained models well?"
+- Keep it brief. The point is where it fits and where to read, not how it works.
+:::
 
 ## Pick Your Path
 
