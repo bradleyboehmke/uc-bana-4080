@@ -46,3 +46,9 @@ _Avoid_: Segment for an unprofiled cluster
 **Test-set peeking**:
 Making any modeling decision based on test-set performance, which makes the final test score optimistically biased.
 _Avoid_: Test set contamination (describes the result, not the act)
+
+## Final project
+
+**Part 2 benchmark**:
+The test-set score of the best Part 2 model, trained on every column including the noisy ones, which a student's Part 3 model tries to beat.
+_Avoid_: Noisy baseline, baseline (reserved for the trivial model)
