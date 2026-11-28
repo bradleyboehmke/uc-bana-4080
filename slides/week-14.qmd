@@ -419,15 +419,279 @@ Huge pre-trained networks (ChatGPT, Gemini, Claude). You **use** them through AP
 
 ## Pick Your Path
 
-*Coming soon: choose an interest and see the matching Chapter 34 direction, a role and a first resource.*
+
+```{=html}
+<style>
+  #pyp { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.1em; }
+  #pyp .lead { font-size: 19px; color: #7f8c8d; margin-bottom: 10px; }
+  #pyp .wrap { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+  #pyp .picks { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  #pyp .pick { border: 2px solid #c5cbd3; border-radius: 10px; background: #fff; padding: 8px 12px; cursor: pointer;
+               user-select: none; transition: all 0.2s ease; display: flex; align-items: center; gap: 10px; }
+  #pyp .pick .ic { flex: 0 0 34px; height: 34px; border-radius: 50%; background: #eef1f4; color: #2c3e50;
+                   font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+  #pyp .pick .lb { font-weight: 700; font-size: 19px; }
+  #pyp .pick .sb { font-size: 14px; color: #7f8c8d; }
+  #pyp .pick:hover { border-color: #e58139; transform: translateX(3px); }
+  #pyp .pick.cur { border-color: #e58139; background: #fdf0e6; box-shadow: 0 0 0 4px rgba(229,129,57,0.2); }
+  #pyp .pick.cur .ic { background: #e58139; color: #fff; }
+  #pyp .card { border: 2px solid #43464B; border-left: 10px solid #2c3e50; border-radius: 10px; background: #fafafa;
+               padding: 12px 18px; min-height: 452px; box-sizing: border-box; }
+  #pyp .card.on { border-left-color: #e58139; }
+  #pyp .tag { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; }
+  #pyp .row { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: #fff; border: 1px solid #e3e6ea;
+              opacity: 0; transform: translateY(6px); transition: opacity 0.3s ease, transform 0.3s ease; }
+  #pyp .row.show { opacity: 1; transform: none; }
+  #pyp .row .k { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  #pyp .row .v { font-size: 23px; font-weight: 700; margin: 1px 0 2px; }
+  #pyp .row .d { font-size: 16px; color: #43464B; }
+  #pyp .row.dir { border-left: 6px solid #e58139; } #pyp .row.dir .k { color: #b85f1d; }
+  #pyp .row.role { border-left: 6px solid #399de5; } #pyp .row.role .k { color: #1f6fa8; }
+  #pyp .row.res { border-left: 6px solid #2c3e50; background: #2c3e50; color: #fff; }
+  #pyp .row.res .k { color: #c5cbd3; } #pyp .row.res .d { color: #e3e6ea; }
+  #pyp .row.res .v { font-size: 21px; }
+  #pyp .src { margin-top: 8px; font-size: 13px; color: #7f8c8d; text-align: right; }
+  #pyp .idle { text-align: center; padding-top: 110px; color: #7f8c8d; }
+  #pyp .idle .big { font-size: 30px; font-weight: 700; color: #2c3e50; margin-bottom: 8px; }
+</style>
+
+<div id="pyp">
+  <div class="lead">What do you want to work on next? Pick the one that pulls you hardest.</div>
+  <div class="wrap">
+    <div class="picks" id="pyp-picks"></div>
+    <div class="card" id="pyp-card"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Every name and quoted line below is copied from book/34-ml-roadmap.qmd.
+  const P = [
+    {ic: 'Aa', lb: 'Text', sb: 'reviews, documents, chat',
+     dir: '2. Natural Language Processing (NLP)', dk: 'Direction',
+     dd: 'Teaching computers to understand, interpret, and generate human language—from spam detection to chatbots to machine translation.',
+     role: 'Applied ML Specialist (Domain-Specific)',
+     rd: 'Applying ML to specific domains (NLP, computer vision, recommendation systems, etc.)',
+     res: "Hugging Face's Transformers course (free)",
+     rsd: 'Step 2 of the NLP learning path',
+     src: 'Major Areas to Explore Next · Career Paths'},
+    {ic: '[ ]', lb: 'Images', sb: 'photos, scans, video',
+     dir: '3. Computer Vision', dk: 'Direction',
+     dd: 'Teaching computers to interpret and understand visual information from images and videos—from facial recognition to medical imaging to autonomous vehicles.',
+     role: 'Applied ML Specialist (Domain-Specific)',
+     rd: 'Applying ML to specific domains (NLP, computer vision, recommendation systems, etc.)',
+     res: "Fast.ai's Practical Deep Learning (strong computer vision focus)",
+     rsd: 'Step 1 of the Computer Vision learning path',
+     src: 'Major Areas to Explore Next · Career Paths'},
+    {ic: '&#8679;', lb: 'Deployment', sb: 'models in production',
+     dir: '4. MLOps and Model Deployment', dk: 'Direction',
+     dd: 'The practices and tools for deploying, monitoring, and maintaining machine learning models in production environments—bridging the gap between prototype and production.',
+     role: 'Machine Learning Engineer',
+     rd: 'Deploying and maintaining ML models in production systems',
+     res: 'Made With ML (free, comprehensive MLOps guide)',
+     rsd: 'Online Courses: MLOps & Deployment',
+     src: 'Major Areas to Explore Next · Career Paths · Recommended Learning Resources'},
+    {ic: 't+1', lb: 'Forecasting', sb: 'sales, demand, traffic',
+     dir: '5. Time Series Forecasting', dk: 'Direction',
+     dd: 'Predicting future values based on historical patterns—from sales forecasting to stock prediction to weather forecasting.',
+     role: 'Data Scientist (Generalist)',
+     rd: 'Building predictive models and conducting advanced analytics',
+     res: '"Forecasting: Principles and Practice" by Hyndman & Athanasopoulos (free online)',
+     rsd: 'Step 1 of the Time Series learning path',
+     src: 'Major Areas to Explore Next · Career Paths'},
+    {ic: 'AI', lb: 'AI applications', sb: 'LLMs and generative AI',
+     dir: '1. Deep Learning and Neural Networks', dk: 'Direction',
+     dd: 'Advanced neural network architectures with many layers, specialized for handling unstructured data like images, text, and audio.',
+     role: 'AI Engineer',
+     rd: 'Building and integrating AI-powered applications and systems, particularly with large language models and generative AI',
+     res: "Fast.ai's Practical Deep Learning for Coders (free, hands-on approach)",
+     rsd: 'Step 1 of the Deep Learning learning path',
+     src: 'Major Areas to Explore Next · Career Paths'},
+    {ic: '$', lb: 'Business analytics', sb: 'insights for decisions',
+     dir: 'Communication and Storytelling', dk: 'Adjacent skill',
+     dd: "The best model is worthless if you can't convince stakeholders to use it.",
+     role: 'Data Analyst / Business Analyst',
+     rd: 'Extracting insights from data to inform business decisions',
+     res: '"Storytelling with Data" by Cole Nussbaumer Knaflic',
+     rsd: 'How to Learn: Communication and Storytelling',
+     src: 'Essential Adjacent Skills · Career Paths'},
+  ];
+  const picks = document.getElementById('pyp-picks'), card = document.getElementById('pyp-card');
+  const esc = s => s.replace(/&(?!#?\w+;)/g, '&amp;').replace(/</g, '&lt;');
+  const tiles = P.map((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'pick';
+    d.innerHTML = '<span class="ic">' + p.ic + '</span><span><div class="lb">' + esc(p.lb) +
+                  '</div><div class="sb">' + esc(p.sb) + '</div></span>';
+    d.addEventListener('click', () => show(i));
+    picks.appendChild(d);
+    return d;
+  });
+  const row = (cls, k, v, d) => '<div class="row ' + cls + '"><div class="k">' + k + '</div><div class="v">' +
+                                esc(v) + '</div><div class="d">' + esc(d) + '</div></div>';
+  function show(i) {
+    tiles.forEach((t, j) => t.classList.toggle('cur', j === i));
+    if (i < 0) {
+      card.className = 'card';
+      card.innerHTML = '<div class="idle"><div class="big">Six interests, six first steps</div>' +
+        'Click an interest to see where Chapter 34 sends you:<br>a direction, a role that uses it, and one place to start.</div>';
+      return;
+    }
+    const p = P[i];
+    card.className = 'card on';
+    card.innerHTML = '<div class="tag">If you like ' + esc(p.lb.toLowerCase()) + '&hellip;</div>' +
+      row('dir', 'Chapter 34 ' + p.dk.toLowerCase(), p.dir, p.dd) +
+      row('role', 'A role that uses it', p.role, p.rd) +
+      row('res', 'Your first resource', p.res, p.rsd) +
+      '<div class="src">Chapter 34: ' + esc(p.src) + '</div>';
+    // stagger the three rows so the eye reads direction, then role, then resource
+    card.querySelectorAll('.row').forEach((r, j) => setTimeout(() => r.classList.add('show'), 80 + j * 160));
+  }
+  show(-1);
+})();
+</script>
+```
+
+::: notes
+**Timing: ~3 minutes.** Ask for a show of hands: "Which of these six would you pick?" Click the most popular one first, then one or two others the room calls out.
+
+Each card reads top to bottom: the Chapter 34 direction (orange), a role that uses it (blue), and one first resource (dark). Everything on the card is copied from Chapter 34, so students can find the full entry there.
+
+Business analytics maps to an adjacent skill (Communication and Storytelling) rather than one of the eight major areas, since none of those is analytics. Remind BANA students that this is where most of them will start, and that the Data Analyst role leans on SQL and presenting insights.
+
+Text and Images both point to Applied ML Specialist on purpose: Chapter 34 describes it as choosing one domain (NLP, computer vision, etc.) and specializing, so the role is the same and the domain is what changes.
+
+Close with Chapter 34's "Your First Steps": choose one area that genuinely interests you and write it down.
+:::
 
 ## It's All in Chapter 34
 
-*Coming soon: one pointer to Chapter 34 for career paths, portfolio building and learning resources.*
+```{=html}
+<style>
+  #c34 { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.2em; }
+  #c34 .top { display: grid; grid-template-columns: 230px 1fr; gap: 16px; align-items: stretch; }
+  #c34 .book { background: #2c3e50; color: #fff; border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; }
+  #c34 .book .n { font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #c5cbd3; }
+  #c34 .book .t { font-size: 26px; font-weight: 700; margin: 4px 0 6px; line-height: 1.15; }
+  #c34 .book .s { font-size: 15px; color: #e3e6ea; }
+  #c34 .secs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  #c34 .sec { border: 2px solid #c5cbd3; border-top: 8px solid #399de5; border-radius: 10px; background: #fafafa; padding: 10px 12px; }
+  #c34 .sec .h { font-size: 21px; font-weight: 700; margin-bottom: 4px; }
+  #c34 .sec .d { font-size: 16px; color: #43464B; }
+  #c34 .sec .from { margin-top: 6px; font-size: 13px; color: #7f8c8d; font-style: italic; }
+  #c34 .proj { margin-top: 16px; border: 2px solid #43464B; border-left: 10px solid #e58139; border-radius: 10px; background: #fdf0e6; padding: 10px 16px; }
+  #c34 .proj .h { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  #c34 .ticks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  #c34 .tick { background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 16px; }
+  #c34 .tick b { display: block; font-size: 15px; color: #b85f1d; }
+</style>
+
+<div id="c34">
+  <div class="top">
+    <div class="book">
+      <div class="n">Chapter 34</div>
+      <div class="t">The Machine Learning Roadmap</div>
+      <div class="s">Your GPS for the field after this course. Today's slides are the preview; the chapter is the map.</div>
+    </div>
+    <div class="secs">
+      <div class="sec"><div class="h">Career paths</div>
+        <div class="d">What each role focuses on, the skills it needs, and your next steps from this course.</div>
+        <div class="from">Career Paths in Machine Learning and Data Science</div></div>
+      <div class="sec"><div class="h">Portfolio building</div>
+        <div class="d">What makes a good project, project ideas by level, and where to host your work.</div>
+        <div class="from">Building Your Portfolio</div></div>
+      <div class="sec"><div class="h">Learning resources</div>
+        <div class="d">Curated courses, books and communities, plus how to stay current without burning out.</div>
+        <div class="from">Recommended Learning Resources</div></div>
+    </div>
+  </div>
+  <div class="proj">
+    <div class="h">Your final project can be your first portfolio piece</div>
+    <div class="ticks">
+      <div class="tick"><b>End-to-end execution</b>EDA, a tuned pipeline, and a model that beats a benchmark.</div>
+      <div class="tick"><b>Addresses a real problem</b>Customer churn at Regork Telecom, not the Titanic dataset.</div>
+      <div class="tick"><b>Clear communication</b>Essays that explain your results to a CEO.</div>
+    </div>
+  </div>
+</div>
+```
+
+::: notes
+**Timing: ~1 minute.** This one slide replaces the old career table, resources list and portfolio slides. Point students to Chapter 34 for the full roadmap instead of reading it to them.
+
+The orange strip uses the first three qualities from Chapter 34's "What Makes a Good Portfolio Project?" (End-to-End Execution, Addresses a Real Problem, Clear Documentation and Communication) and shows that the final project already has all three.
+:::
 
 ## The 80/20 Takeaway
 
-*Coming soon: the classical methods you learned solve most real business problems.*
+```{=html}
+<style>
+  #w80 { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.3em;
+         display: grid; grid-template-columns: 390px 1fr; gap: 28px; align-items: center; }
+  #w80 .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+  #w80 .sq { aspect-ratio: 1; border-radius: 5px; background: #e3e6ea; transform: scale(0.4); opacity: 0;
+             transition: transform 0.3s ease, opacity 0.3s ease, background 0.3s ease; }
+  #w80.go .sq { transform: none; opacity: 1; }
+  #w80.go .sq.y { background: #399de5; }
+  #w80.go .sq.y.lin { background: #e58139; }
+  #w80 .cap { margin-top: 8px; font-size: 15px; color: #7f8c8d; text-align: center; }
+  #w80 .big { font-size: 64px; font-weight: 700; line-height: 1; color: #399de5; }
+  #w80 .big span { color: #2c3e50; font-size: 30px; }
+  #w80 .lbl { font-size: 22px; font-weight: 700; margin: 6px 0 12px; }
+  #w80 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  #w80 .chip { font-size: 17px; padding: 4px 12px; border-radius: 999px; color: #fff; background: #399de5; }
+  #w80 .chip.o { background: #e58139; }
+  #w80 .rest { border-left: 6px solid #c5cbd3; padding: 4px 12px; font-size: 17px; color: #43464B; margin-bottom: 16px; }
+  #w80 .msg { background: #2c3e50; color: #fff; border-radius: 10px; padding: 12px 16px; font-size: 20px; }
+  #w80 .msg b { color: #f5b17f; }
+</style>
+
+<div id="w80">
+  <div>
+    <div class="grid" id="w80-grid"></div>
+    <div class="cap">100 real-world data science problems</div>
+  </div>
+  <div>
+    <div class="big">~80 <span>of 100</span></div>
+    <div class="lbl">can be solved with the techniques you already know</div>
+    <div class="chips">
+      <span class="chip o">Linear regression</span>
+      <span class="chip o">Logistic regression</span>
+      <span class="chip">Random forests</span>
+      <span class="chip">XGBoost</span>
+    </div>
+    <div class="rest">The other ~20: images, audio, language at scale and other specialized work. Learn those <i>just in time</i>, when a project needs them.</div>
+    <div class="msg">You don't need to learn everything at once. <b>Deep fundamentals beat surface knowledge of every new method.</b></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const grid = document.getElementById('w80-grid'), box = document.getElementById('w80');
+  for (let i = 0; i < 100; i++) {
+    const s = document.createElement('div');
+    // 80 solvable squares fill row by row; the first 40 are the regression family (orange), the rest trees (blue)
+    s.className = 'sq' + (i < 80 ? ' y' : '') + (i < 40 ? ' lin' : '');
+    s.style.transitionDelay = (i * 12) + 'ms';
+    grid.appendChild(s);
+  }
+  const sync = () => {
+    const on = !!(window.Reveal && Reveal.getCurrentSlide && Reveal.getCurrentSlide().contains(box));
+    box.classList.toggle('go', on);
+  };
+  const hook = () => { if (window.Reveal && Reveal.on) { Reveal.on('ready', sync); Reveal.on('slidechanged', sync); sync(); } else setTimeout(hook, 200); };
+  hook();
+})();
+</script>
+```
+
+::: notes
+**Timing: ~1 minute.** Let the grid fill, then land the message. This is Chapter 34's "The 80/20 Principle Revisited": roughly 80% of real-world data science problems can be solved with the techniques students already learned, and linear regression, logistic regression, random forests and XGBoost remain the most commonly deployed algorithms in production.
+
+The grid is illustrative, not data: the orange and blue split is only there to echo the two model families.
+
+End on confidence: "You don't need to master every cutting-edge technique. Learn the rest just in time, when a project or job requires it." That is also the bridge to Part 3 of the final project, where these same methods are the tools to reach for.
+:::
 
 
 # Course Reflection {background="#43464B"}
