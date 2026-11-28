@@ -51,7 +51,153 @@ execute:
 
 ## Your Journey: Modules 1–14
 
-*Coming soon: a clickable journey map of Modules 1–14, with Module 7 as the midterm milestone and the foundations/ML split marked.*
+```{=html}
+<style>
+  #jm { font-size: 20px; line-height: 1.3; color: #2c3e50; margin-top: 0.2em; }
+  #jm .bands { display: grid; grid-template-columns: 6fr 1fr 7fr; gap: 6px; margin-bottom: 4px; }
+  #jm .band { text-align: center; font-weight: 700; font-size: 16px; padding: 4px 0; border-radius: 6px; color: #fff; }
+  #jm .band.found { background: #e58139; }
+  #jm .band.mid   { background: #2c3e50; }
+  #jm .band.ml    { background: #399de5; }
+  #jm .track { position: relative; display: grid; grid-template-columns: repeat(14, 1fr); align-items: center; height: 70px; }
+  #jm .rail, #jm .fill { position: absolute; left: 3.57%; height: 6px; top: 32px; border-radius: 3px; }
+  #jm .rail { right: 3.57%; background: #e3e6ea; }
+  #jm .fill { width: 0; background: linear-gradient(90deg, #e58139 0%, #e58139 42%, #2c3e50 46%, #399de5 50%, #399de5 100%);
+              background-size: var(--full, 100%) 100%; transition: width 0.35s ease; }
+  #jm .stop { position: relative; z-index: 1; justify-self: center; width: 46px; height: 46px; border-radius: 50%;
+              border: 3px solid #c5cbd3; background: #fff; color: #7f8c8d; font-weight: 700; font-size: 18px;
+              display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; user-select: none; }
+  #jm .stop.f.seen { border-color: #e58139; background: #fdf0e6; color: #b85f1d; }
+  #jm .stop.m.seen { border-color: #399de5; background: #e8f4fc; color: #1f6fa8; }
+  #jm .stop.mile { border-radius: 8px; transform: rotate(45deg); width: 40px; height: 40px; }
+  #jm .stop.mile span { transform: rotate(-45deg); }
+  #jm .stop.mile.seen { border-color: #2c3e50; background: #2c3e50; color: #fff; }
+  #jm .stop.f.cur { background: #e58139; border-color: #e58139; color: #fff; box-shadow: 0 0 0 5px rgba(229,129,57,0.25); }
+  #jm .stop.m.cur { background: #399de5; border-color: #399de5; color: #fff; box-shadow: 0 0 0 5px rgba(57,157,229,0.25); }
+  #jm .stop.mile.cur { box-shadow: 0 0 0 5px rgba(44,62,80,0.25); }
+  #jm .stop:hover { transform: scale(1.08); }
+  #jm .stop.mile:hover { transform: rotate(45deg) scale(1.08); }
+  #jm .panel { margin-top: 10px; border: 2px solid #43464B; border-left-width: 10px; border-radius: 10px; background: #fafafa;
+               padding: 12px 18px; min-height: 205px; box-sizing: border-box; }
+  #jm .panel.f { border-left-color: #e58139; } #jm .panel.m { border-left-color: #399de5; } #jm .panel.mile { border-left-color: #2c3e50; }
+  #jm .tag { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7f8c8d; }
+  #jm .ttl { font-size: 28px; font-weight: 700; margin: 2px 0 2px; }
+  #jm .chs { font-size: 15px; color: #7f8c8d; margin-bottom: 10px; }
+  #jm .snip { font-family: var(--r-code-font, monospace); font-size: 21px; background: #2c3e50; color: #fff; border-radius: 6px;
+              padding: 8px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #jm .snip.idea { font-family: inherit; font-style: italic; background: #eef1f4; color: #2c3e50; white-space: normal; }
+  #jm .why { margin-top: 10px; font-size: 19px; }
+  #jm .arc { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 22px; flex-wrap: wrap; }
+  #jm .arc code { font-size: 20px; padding: 6px 12px; border-radius: 6px; color: #fff; }
+  #jm .arc .a { background: #e58139; } #jm .arc .b { background: #399de5; }
+  #jm .arc .arrow { font-size: 26px; color: #2c3e50; }
+  #jm .hint { text-align: center; color: #7f8c8d; font-size: 17px; margin-top: 18px; }
+  #jm .ctrl { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 10px; }
+  #jm button { font-size: 16px; padding: 5px 16px; border-radius: 6px; border: 2px solid #2c3e50; background: #fff; color: #2c3e50; cursor: pointer; }
+  #jm button:hover { background: #2c3e50; color: #fff; }
+  #jm .count { font-size: 15px; color: #7f8c8d; min-width: 110px; text-align: center; }
+</style>
+
+<div id="jm">
+  <div class="bands">
+    <div class="band found">Foundations: Python &amp; data wrangling</div>
+    <div class="band mid">Milestone</div>
+    <div class="band ml">Machine learning</div>
+  </div>
+  <div class="track" id="jm-track">
+    <div class="rail"></div>
+    <div class="fill" id="jm-fill"></div>
+  </div>
+  <div class="panel" id="jm-panel"></div>
+  <div class="ctrl">
+    <button id="jm-prev">&#9664; Back</button>
+    <span class="count" id="jm-count">Start</span>
+    <button id="jm-next">Next &#9654;</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const M = [
+    {n: 1,  k: 'f', t: 'Getting Started', c: 'Ch. 1–3: data mining, your coding environment, Python basics',
+     s: 'print("Hello World")', w: 'Your very first line of code. Then data types, variables, and operators.'},
+    {n: 2,  k: 'f', t: 'Python Data Science Ecosystem', c: 'Ch. 4–6: Jupyter, data structures, libraries',
+     s: 'import pandas as pd', w: 'Notebooks, lists and dictionaries, and the libraries that do the heavy lifting.'},
+    {n: 3,  k: 'f', t: 'DataFrames & Importing Data', c: 'Ch. 7–9: importing data, DataFrames, subsetting',
+     s: "planes_df.loc[planes_df['manufacturer'] == 'EMBRAER']", w: 'Load a CSV into a DataFrame, then pull out just the rows and columns you need.'},
+    {n: 4,  k: 'f', t: 'Data Manipulation', c: 'Ch. 10–12: manipulating, aggregating, and joining data',
+     s: "ames.groupby('Neighborhood').agg({'SalePrice': 'mean'})", w: 'Build new columns, summarize by group, and merge tables on a shared key.'},
+    {n: 5,  k: 'f', t: 'Data Visualization & EDA', c: 'Ch. 13–15: pandas plotting, advanced viz, exploratory data analysis',
+     s: "sns.histplot(basket_spend['sales_value'], bins=60)", w: 'Plot distributions and relationships, then turn what you see into a story.'},
+    {n: 6,  k: 'f', t: 'Creating Efficient Code', c: 'Ch. 16–18: control statements, iteration, functions',
+     s: 'def store_sales(data, store, week):', w: 'Branch with if, repeat with for, and package logic into functions you can reuse.'},
+    {n: 7,  k: 'mile', t: 'Midterm Project', c: 'No new chapters: Modules 1–6 put to work',
+     s: 'Find a growth opportunity for Regork and tell the CEO what to do next.', idea: true,
+     w: 'Join Complete Journey tables, explore from several angles, and make one specific recommendation.'},
+    {n: 8,  k: 'm', t: 'Introduction to Machine Learning', c: 'Ch. 19–20: intro to ML & AI, before we build',
+     s: 'Frame it before you model it: what to predict, how to score it, and whether the data is ready.', idea: true,
+     w: 'Supervised vs. unsupervised, model metrics vs. business metrics, and how leakage sneaks in.'},
+    {n: 9,  k: 'm', t: 'Regression', c: 'Ch. 21–22: correlation & linear regression, regression evaluation',
+     s: 'LinearRegression().fit(X_train, y_train)', w: 'Your first model predicts a number. Then judge it with R², MAE, and RMSE.'},
+    {n: 10, k: 'm', t: 'Classification', c: 'Ch. 23–24: logistic regression, classification evaluation',
+     s: 'log_reg.predict_proba(X_test)[:, 1]', w: 'Predict a probability, then read the confusion matrix: precision, recall, F1, ROC AUC.'},
+    {n: 11, k: 'm', t: 'Tree-Based Models & Feature Importance', c: 'Ch. 25–27: decision trees, random forests, feature importance',
+     s: 'RandomForestClassifier(n_estimators=100, random_state=42)', w: 'Trees capture nonlinear rules, forests average many of them, and permutation importance explains them.'},
+    {n: 12, k: 'm', t: 'Model Optimization & Validation', c: 'Ch. 28–30: cross-validation, hyperparameter tuning, feature engineering',
+     s: 'cross_val_score(full_pipeline, X_train, y_train, cv=5)', w: 'Preprocess inside a Pipeline, tune with GridSearchCV, and score with CV, not the test set.'},
+    {n: 13, k: 'm', t: 'Unsupervised Learning', c: 'Ch. 31–32: clustering, dimension reduction',
+     s: 'KMeans(n_clusters=3, random_state=42, n_init=10)', w: 'No target at all: find customer segments with K-Means and compress features with PCA.'},
+    {n: 14, k: 'm', t: 'Modern ML & Your Learning Roadmap', c: 'Ch. 33–34: modern ML algorithms, ML roadmap',
+     s: 'XGBRegressor(n_estimators=100, random_state=42)', w: 'Gradient boosting, a first look at neural nets and GenAI, and where you go from here.'},
+  ];
+  const track = document.getElementById('jm-track'), fill = document.getElementById('jm-fill');
+  const panel = document.getElementById('jm-panel'), count = document.getElementById('jm-count');
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const stops = M.map((m, i) => {
+    const d = document.createElement('div');
+    d.className = 'stop ' + m.k;
+    d.innerHTML = '<span>' + (m.k === 'mile' ? '&#9873;' : m.n) + '</span>';
+    d.title = 'Module ' + m.n + ': ' + m.t;
+    d.addEventListener('click', () => show(i + 1));
+    track.appendChild(d);
+    return d;
+  });
+  let cur = 0;
+  function show(i) {
+    cur = Math.max(0, Math.min(M.length, i));
+    stops.forEach((s, j) => { s.classList.toggle('seen', j < cur); s.classList.toggle('cur', j === cur - 1); });
+    // fill runs from stop 1 to the current stop; the gradient stays pinned to the full rail
+    const span = 100 - 2 * 3.57, frac = cur <= 1 ? 0 : (cur - 1) / (M.length - 1);
+    fill.style.width = (span * frac) + '%';
+    fill.style.setProperty('--full', frac > 0 ? (100 / frac) + '%' : '100%');
+    if (cur === 0) {
+      panel.className = 'panel';
+      panel.innerHTML = '<div class="tag">14 weeks, one arc</div>' +
+        '<div class="arc"><code class="a">print("Hello World")</code><span class="arrow">&#10230;</span>' +
+        '<code class="b">cross_val_score(full_pipeline, X_train, y_train, cv=5)</code></div>' +
+        '<div class="hint">Click any stop, or press Next to walk the path.</div>';
+      count.textContent = 'Start';
+      return;
+    }
+    const m = M[cur - 1];
+    panel.className = 'panel ' + m.k;
+    const part = m.k === 'f' ? 'Foundations' : m.k === 'm' ? 'Machine learning' : 'Milestone';
+    panel.innerHTML = '<div class="tag">Module ' + m.n + ' &middot; Week ' + m.n + ' &middot; ' + part + '</div>' +
+      '<div class="ttl">' + esc(m.t) + '</div><div class="chs">' + esc(m.c) + '</div>' +
+      '<div class="snip' + (m.idea ? ' idea' : '') + '">' + esc(m.s) + '</div>' +
+      '<div class="why">' + esc(m.w) + '</div>';
+    count.textContent = 'Module ' + m.n + ' of 14';
+  }
+  document.getElementById('jm-prev').addEventListener('click', () => show(cur - 1));
+  document.getElementById('jm-next').addEventListener('click', () => show(cur + 1));
+  show(0);
+})();
+</script>
+```
+
+::: notes
+Start on the arc: the first line of code they ever ran, and the cross-validated Pipeline from Module 12. Then press Next and let students call out what they remember from each stop before revealing it. Pause at the milestone (Module 7) to point out the switch from the orange toolkit (Python and data wrangling) to the blue one (machine learning).
+:::
 
 ## The ML Landscape: Where Your Skills Fit
 
